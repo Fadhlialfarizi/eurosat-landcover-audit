@@ -141,12 +141,10 @@ def export_stress_visual_strip(test_rows: list[dict], test_probs: np.ndarray, te
     with Image.open(RAW_DIR / row["rel_path"]) as img:
         base = np.asarray(img.convert("RGB"), dtype=np.float32) / 255.0
 
-    # Save clean once
+    # Save clean once at native 64x64 Sentinel-2 resolution
     clean_rel = "assets/stress/clean.webp"
-    clean_img = Image.fromarray((base * 255.0).round().astype(np.uint8), mode="RGB").resize(
-        SAMPLE_EXPORT_SIZE, resample=Image.Resampling.BICUBIC
-    )
-    clean_img.save(DOCS_STRESS_DIR / "clean.webp", format="WEBP", quality=WEBP_QUALITY)
+    clean_img = Image.fromarray((base * 255.0).round().astype(np.uint8), mode="RGB")
+    clean_img.save(DOCS_STRESS_DIR / "clean.webp", format="WEBP", lossless=True)
 
     images_map: dict[str, list[str]] = {}
     for corr_name in ("fog_haze", "brightness_drop", "gaussian_noise"):
@@ -156,11 +154,9 @@ def export_stress_visual_strip(test_rows: list[dict], test_probs: np.ndarray, te
                 paths.append(clean_rel)
                 continue
             c_arr = apply_corruption(base, corr_name, sev, seed=SEED + sev * 100000 + chosen_idx)
-            c_img = Image.fromarray((c_arr * 255.0).round().astype(np.uint8), mode="RGB").resize(
-                SAMPLE_EXPORT_SIZE, resample=Image.Resampling.BICUBIC
-            )
+            c_img = Image.fromarray((c_arr * 255.0).round().astype(np.uint8), mode="RGB")
             fname = f"{corr_name}_s{sev}.webp"
-            c_img.save(DOCS_STRESS_DIR / fname, format="WEBP", quality=WEBP_QUALITY)
+            c_img.save(DOCS_STRESS_DIR / fname, format="WEBP", lossless=True)
             paths.append(f"assets/stress/{fname}")
         images_map[corr_name] = paths
 

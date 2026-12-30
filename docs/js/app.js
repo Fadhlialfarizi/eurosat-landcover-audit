@@ -1,4 +1,4 @@
-// Main application bootstrapper for EuroSAT Land-Cover Audit (single monochrome-gray Orbital Plate design)
+// Main application bootstrapper for EuroSAT Land-Cover Audit (Orbital Plate, Phase A)
 
 import {
   renderConformalCharts,
@@ -7,6 +7,8 @@ import {
   renderStressChart,
 } from './charts.js';
 import { createGalleryController } from './gallery.js';
+import { initGlossaryPopover, termHelpBtn } from './glossary.js';
+import { createGuessGameController } from './guess.js';
 import { I18N, classLabel, t } from './i18n.js';
 import { createConfusionMatrixController } from './matrix.js';
 
@@ -18,6 +20,9 @@ const HERO_PREFERRED_IDS = [
   'Industrial_1412',
   'SeaLake_1035',
 ];
+
+const REPO_URL = 'https://github.com/Fadhlialfarizi/eurosat-landcover-audit';
+const NOTEBOOK_URL = 'https://github.com/Fadhlialfarizi/eurosat-landcover-audit/blob/main/notebooks/eurosat_landcover_audit_colab.ipynb';
 
 function resolveInitialLang() {
   try {
@@ -45,17 +50,29 @@ const state = {
   confAlpha: '0.05',
   stressMetric: 'accuracy',
   stressCorr: 'fog_haze',
+  stressSeverity: 0,
 };
 
 let cmCtrl = null;
 let galleryCtrl = null;
+let guessCtrl = null;
+
+function escHtml(str) {
+  return String(str)
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;');
+}
 
 function fmtInt(n) {
   return Number(n).toLocaleString(lang === 'id' ? 'id-ID' : 'en-US');
 }
 
 function fmtPct(v, digits = 2) {
-  return `${(v * 100).toFixed(digits)}%`;
+  const s = (v * 100).toFixed(digits);
+  return `${lang === 'id' ? s.replace('.', ',') : s}%`;
 }
 
 function fmtNum(v, digits = 4) {
@@ -71,6 +88,13 @@ function syncBenchTechToggle() {
     btn.setAttribute('aria-pressed', String(showTechCols));
     btn.textContent = t(lang, showTechCols ? 'bench_tech_hide' : 'bench_tech_toggle');
   }
+}
+
+function populateGlossarySlots() {
+  document.querySelectorAll('[data-term-slot]').forEach((slot) => {
+    const key = slot.dataset.termSlot;
+    slot.innerHTML = termHelpBtn(key, lang);
+  });
 }
 
 function applyStaticI18n() {
@@ -95,6 +119,7 @@ function applyStaticI18n() {
     if (I18N[lang][key] !== undefined) el.setAttribute('placeholder', I18N[lang][key]);
   });
 
+  populateGlossarySlots();
   syncBenchTechToggle();
 }
 
@@ -133,13 +158,15 @@ function renderHeroSatGrid() {
   const tiles = pickHeroSamples(state.samples.samples);
   grid.innerHTML = tiles.map((s) => {
     const clsLbl = classLabel(state.samples.class_labels, s.true_class, lang);
+    const predLbl = classLabel(state.samples.class_labels, s.pred_class, lang);
     const confPct = Math.round(s.confidence * 100);
+    const alt = t(lang, 'tile_alt', { true: clsLbl, pred: predLbl, conf: (s.confidence * 100).toFixed(1) });
     return `
-      <button type="button" class="hero-sat-tile" data-hero-sample="${s.image_id}" aria-label="${t(lang, 'hero_tile_aria', { cls: clsLbl, conf: confPct })}">
-        <img src="${s.orig_url}" alt="${clsLbl}" loading="eager" />
+      <button type="button" class="hero-sat-tile" data-hero-sample="${escHtml(s.image_id)}" aria-label="${escHtml(t(lang, 'hero_tile_aria', { cls: clsLbl, conf: confPct }))}">
+        <img src="${escHtml(s.orig_url)}" alt="${escHtml(alt)}" loading="eager" />
         <span class="hero-sat-cap">
           <span class="status-dot ok" aria-hidden="true"></span>
-          <span class="hero-sat-name">${clsLbl}</span>
+          <span class="hero-sat-name">${escHtml(clsLbl)}</span>
           <span class="hero-sat-conf mono tabular">${confPct}%</span>
         </span>
       </button>`;
@@ -152,6 +179,68 @@ function renderHeroSatGrid() {
       if (gal) gal.scrollIntoView({ behavior: 'smooth' });
     });
   });
+}
+
+function renderVerdictBlock() {
+  const verdictGrid = document.getElementById('verdict-grid');
+  if (!verdictGrid || !state.summary || !state.calConf || !state.stress) return;
+
+  const { summary, calConf, samples, stress } = state;
+  const ds = summary.dataset;
+  const hl = summary.highlights;
+  const cnn = summary.models.find((m) => m.key === 'resnet18_calibrated');
+  const bestBase = summary.models.find((m) => m.key === hl.best_baseline_key);
+  const testN = ds.split_counts.test;
+  const mistakes = samples ? samples.total_test_misclassified : Math.round((1 - cnn.test_accuracy) * testN);
+  const gainPp = (cnn.test_accuracy - bestBase.test_accuracy) * 100;
+  const unsureCount = calConf.conformal.alphas['0.05'].set_size_histogram['0'] ?? 0;
+
+  const cleanAcc = stress.corruptions.fog_haze[0].accuracy;
+  const fogS4 = stress.corruptions.fog_haze[4].accuracy;
+  const darkS4 = stress.corruptions.brightness_drop[4].accuracy;
+  const noiseS4 = stress.corruptions.gaussian_noise[4].accuracy;
+
+  verdictGrid.innerHTML = `
+    <article class="verdict-card is-verify">
+      <h3>${escHtml(t(lang, 'verdict_1_title'))}</h3>
+      <p>${escHtml(t(lang, 'verdict_1_body', {
+        acc: fmtPct(cnn.test_accuracy),
+        err: fmtInt(mistakes),
+        n: fmtInt(testN),
+        gain: fmtNum(gainPp, 1),
+        base: bestBase.label.split(' ')[0],
+      }))}</p>
+    </article>
+    <article class="verdict-card is-verify">
+      <h3>${escHtml(t(lang, 'verdict_2_title'))} ${termHelpBtn('ece', lang)}</h3>
+      <p>${escHtml(t(lang, 'verdict_2_body', {
+        ece: fmtPct(hl.ece_after),
+        raw: fmtPct(hl.ece_before),
+        cov: fmtPct(hl.conformal_05_coverage),
+        unsure: fmtInt(unsureCount),
+      }))}</p>
+    </article>
+    <article class="verdict-card is-signal">
+      <h3>${escHtml(t(lang, 'verdict_3_title'))}</h3>
+      <p>${escHtml(t(lang, 'verdict_3_body', {
+        clean: fmtPct(cleanAcc, 1),
+        fog: fmtPct(fogS4, 1),
+        fogDrop: fmtNum((cleanAcc - fogS4) * 100, 1),
+        dark: fmtPct(darkS4, 1),
+        darkDrop: fmtNum((cleanAcc - darkS4) * 100, 1),
+        noise: fmtPct(noiseS4, 1),
+        noiseDrop: fmtNum((cleanAcc - noiseS4) * 100, 1),
+      }))}</p>
+    </article>
+  `;
+}
+
+function renderSectionIntros() {
+  const testN = state.summary.dataset.split_counts.test;
+  const benchWhat = document.querySelector('[data-i18n="bench_what"]');
+  if (benchWhat) benchWhat.textContent = t(lang, 'bench_what', { n: fmtInt(testN) });
+  const cmWhat = document.querySelector('[data-i18n="cm_what"]');
+  if (cmWhat) cmWhat.textContent = t(lang, 'cm_what', { n: fmtInt(testN) });
 }
 
 function renderOverview() {
@@ -174,41 +263,43 @@ function renderOverview() {
   }
 
   renderHeroSatGrid();
+  renderVerdictBlock();
+  renderSectionIntros();
 
   const gainPp = (cnn.test_accuracy - bestBase.test_accuracy) * 100;
   const kpiStrip = document.getElementById('kpi-strip');
   if (kpiStrip) {
     kpiStrip.innerHTML = `
       <div class="kpi-cell">
-        <div class="kpi-label">${t(lang, 'kpi_cnn_acc')}</div>
+        <div class="kpi-label">${escHtml(t(lang, 'kpi_cnn_acc'))}</div>
         <div class="kpi-value accent tabular" style="color:var(--verify);">${fmtPct(cnn.test_accuracy)}</div>
-        <div class="kpi-sub">${t(lang, 'kpi_cnn_sub', {
+        <div class="kpi-sub">${escHtml(t(lang, 'kpi_cnn_sub', {
           err: fmtInt(mistakes),
           n: fmtInt(testN),
           gain: fmtNum(gainPp, 1),
           base: bestBase.label.split(' ')[0],
-        })}</div>
+        }))}</div>
       </div>
       <div class="kpi-cell">
-        <div class="kpi-label">${t(lang, 'kpi_ece')}</div>
+        <div class="kpi-label">${escHtml(t(lang, 'kpi_ece'))} ${termHelpBtn('ece', lang)}</div>
         <div class="kpi-value tabular">${fmtPct(hl.ece_after)}</div>
-        <div class="kpi-sub">${t(lang, 'kpi_ece_sub', { raw: fmtPct(hl.ece_before) })}</div>
+        <div class="kpi-sub">${escHtml(t(lang, 'kpi_ece_sub', { raw: fmtPct(hl.ece_before) }))}</div>
       </div>
       <div class="kpi-cell">
-        <div class="kpi-label">${t(lang, 'kpi_conf')}</div>
+        <div class="kpi-label">${escHtml(t(lang, 'kpi_conf'))} ${termHelpBtn('safety_net', lang)}</div>
         <div class="kpi-value tabular">${fmtPct(hl.conformal_05_coverage)}</div>
-        <div class="kpi-sub">${t(lang, 'kpi_conf_sub', {
+        <div class="kpi-sub">${escHtml(t(lang, 'kpi_conf_sub', {
           unsure: fmtInt(unsureCount),
           c90: fmtPct(hl.conformal_10_coverage, 1),
-        })}</div>
+        }))}</div>
       </div>
       <div class="kpi-cell">
-        <div class="kpi-label">${t(lang, 'kpi_stress')}</div>
+        <div class="kpi-label">${escHtml(t(lang, 'kpi_stress'))}</div>
         <div class="kpi-value coral tabular" style="color:var(--signal);">${fmtPct(hl.fog_s4_accuracy, 1)} / ${fmtPct(hl.noise_s4_accuracy, 1)}</div>
-        <div class="kpi-sub">${t(lang, 'kpi_stress_sub', {
+        <div class="kpi-sub">${escHtml(t(lang, 'kpi_stress_sub', {
           clean: fmtPct(hl.clean_accuracy, 1),
           dark: fmtPct(hl.brightness_s4_accuracy, 1),
-        })}</div>
+        }))}</div>
       </div>
     `;
   }
@@ -220,7 +311,7 @@ function renderOverview() {
   if (tbody) {
     tbody.innerHTML = summary.models.map((m) => `
       <tr class="${m.key === 'resnet18_calibrated' ? 'is-highlight' : ''}">
-        <td><strong>${m.label}</strong><span class="model-family">${m.family}</span></td>
+        <td><strong>${escHtml(m.label)}</strong><span class="model-family">${escHtml(m.family)}</span></td>
         <td class="col-tech mono tabular">${fmtPct(m.val_macro_f1)}</td>
         <td class="mono tabular">${fmtPct(m.test_accuracy)}</td>
         <td class="mono tabular">${fmtPct(m.test_macro_f1)}</td>
@@ -234,7 +325,7 @@ function renderOverview() {
 
   const sel = document.getElementById('per-class-model');
   if (sel) {
-    sel.innerHTML = summary.models.map((m) => `<option value="${m.key}">${m.label}</option>`).join('');
+    sel.innerHTML = summary.models.map((m) => `<option value="${escHtml(m.key)}">${escHtml(m.label)}</option>`).join('');
     sel.value = state.perClassModel;
   }
   const active = summary.models.find((m) => m.key === state.perClassModel) || cnn;
@@ -249,22 +340,45 @@ function renderCalibrationAndConformal() {
   const calStats = document.getElementById('cal-stats-row');
   if (calStats) {
     calStats.innerHTML = `
-      <div><div class="stat-mini-label">${t(lang, 'cal_stat_temp')}</div><div class="stat-mini-val tabular">${cal.temperature.toFixed(4)}</div></div>
-      <div><div class="stat-mini-label">${t(lang, 'cal_stat_ece')}</div><div class="stat-mini-val tabular">${fmtPct(before.ece)} → ${fmtPct(after.ece)}</div></div>
-      <div><div class="stat-mini-label">${t(lang, 'cal_stat_ll')}</div><div class="stat-mini-val tabular">${before.log_loss.toFixed(3)} → ${after.log_loss.toFixed(3)}</div></div>
-      <div><div class="stat-mini-label">${t(lang, 'cal_stat_brier')}</div><div class="stat-mini-val tabular">${before.brier_score.toFixed(3)} → ${after.brier_score.toFixed(3)}</div></div>
+      <div><div class="stat-mini-label">${escHtml(t(lang, 'cal_stat_temp'))}</div><div class="stat-mini-val tabular">${cal.temperature.toFixed(4)}</div></div>
+      <div><div class="stat-mini-label">${escHtml(t(lang, 'cal_stat_ece'))}</div><div class="stat-mini-val tabular">${fmtPct(before.ece)} → ${fmtPct(after.ece)}</div></div>
+      <div><div class="stat-mini-label">${escHtml(t(lang, 'cal_stat_ll'))}</div><div class="stat-mini-val tabular">${before.log_loss.toFixed(3)} → ${after.log_loss.toFixed(3)}</div></div>
+      <div><div class="stat-mini-label">${escHtml(t(lang, 'cal_stat_brier'))}</div><div class="stat-mini-val tabular">${before.brier_score.toFixed(3)} → ${after.brier_score.toFixed(3)}</div></div>
     `;
   }
+
+  // A2 Trust Plain Sentence dynamically built from real JSON bins
+  const plainEl = document.getElementById('cal-plain-sentence');
+  if (plainEl) {
+    const useRaw = state.relMode === 'before';
+    const bins = useRaw ? before.reliability_bins : after.reliability_bins;
+    const bin90 = bins.find((b) => b.bin_lower <= 0.90 && b.bin_upper >= 0.90);
+    const topBin = bins.find((b) => b.bin_upper === 1.0) || bins[bins.length - 1];
+    if (bin90 && topBin) {
+      plainEl.textContent = t(lang, useRaw ? 'trust_plain_raw' : 'trust_plain_cal', {
+        lo: fmtNum(bin90.bin_lower * 100, 1),
+        hi: fmtNum(bin90.bin_upper * 100, 1),
+        n: fmtInt(bin90.count),
+        acc: fmtNum((bin90.avg_accuracy ?? 0) * 100, 1),
+        topConf: fmtNum((topBin.avg_confidence ?? 0) * 100, 1),
+        topN: fmtInt(topBin.count),
+        topAcc: fmtNum((topBin.avg_accuracy ?? 0) * 100, 1),
+      });
+    } else {
+      plainEl.textContent = '';
+    }
+  }
+
   renderReliabilityChart(document.getElementById('reliability-chart'), cal, state.relMode, lang);
 
   const aRep = conf.alphas[state.confAlpha];
   const confStats = document.getElementById('conf-stats-row');
   if (confStats) {
     confStats.innerHTML = `
-      <div><div class="stat-mini-label">${t(lang, 'conf_target')}</div><div class="stat-mini-val tabular">${fmtPct(aRep.target_coverage, 0)}</div></div>
-      <div><div class="stat-mini-label">${t(lang, 'conf_empirical')}</div><div class="stat-mini-val tabular" style="color:var(--verify);">${fmtPct(aRep.empirical_coverage)}</div></div>
-      <div><div class="stat-mini-label">${t(lang, 'conf_avg_sz')}</div><div class="stat-mini-val tabular">${aRep.avg_set_size.toFixed(3)}</div></div>
-      <div><div class="stat-mini-label">${t(lang, 'conf_qhat')}</div><div class="stat-mini-val tabular">${aRep.q_hat.toFixed(4)}</div></div>
+      <div><div class="stat-mini-label">${escHtml(t(lang, 'conf_target'))}</div><div class="stat-mini-val tabular">${fmtPct(aRep.target_coverage, 0)}</div></div>
+      <div><div class="stat-mini-label">${escHtml(t(lang, 'conf_empirical'))}</div><div class="stat-mini-val tabular" style="color:var(--verify);">${fmtPct(aRep.empirical_coverage)}</div></div>
+      <div><div class="stat-mini-label">${escHtml(t(lang, 'conf_avg_sz'))}</div><div class="stat-mini-val tabular">${aRep.avg_set_size.toFixed(3)}</div></div>
+      <div><div class="stat-mini-label">${escHtml(t(lang, 'conf_qhat'))}</div><div class="stat-mini-val tabular">${aRep.q_hat.toFixed(4)}</div></div>
     `;
   }
   renderConformalCharts(
@@ -306,6 +420,63 @@ function renderCalibrationAndConformal() {
   }
 }
 
+function renderStressLiveStage() {
+  const { stress, summary } = state;
+  if (!stress || !summary) return;
+  const vs = stress.visual_strip;
+  const series = stress.corruptions[state.stressCorr];
+  const sev = Math.max(0, Math.min(series.length - 1, state.stressSeverity));
+  state.stressSeverity = sev;
+  const pt = series[sev];
+  const cleanPt = series[0];
+  const dropPp = (pt.accuracy - cleanPt.accuracy) * 100;
+
+  const corrLabel = state.stressCorr === 'fog_haze'
+    ? t(lang, 'corr_fog')
+    : state.stressCorr === 'brightness_drop'
+      ? t(lang, 'corr_bright')
+      : t(lang, 'corr_noise');
+  const sevLbl = sev === 0 ? t(lang, 'sev_clean') : `S${sev}`;
+  const clsLbl = classLabel(summary.dataset.class_labels, vs.class_name, lang);
+
+  const slider = document.getElementById('stress-slider');
+  if (slider) {
+    slider.value = String(sev);
+    slider.setAttribute('aria-label', t(lang, 'weather_live_aria'));
+  }
+
+  const liveImg = document.getElementById('stress-live-img');
+  if (liveImg) {
+    liveImg.src = vs.images[state.stressCorr][sev];
+    liveImg.alt = `${clsLbl} · ${corrLabel} ${sevLbl} (${fmtPct(pt.accuracy, 1)})`;
+  }
+
+  const readoutEl = document.getElementById('stress-live-readout');
+  if (readoutEl) {
+    const dropTxt = sev === 0
+      ? t(lang, 'sev_clean')
+      : `${dropPp < 0 ? '−' : '+'}${fmtNum(Math.abs(dropPp), 1)} pp`;
+    readoutEl.innerHTML = `
+      <div>
+        <div class="meta-k">${escHtml(t(lang, 'sm_acc'))}</div>
+        <div class="meta-v tabular" style="color:${pt.accuracy < 0.8 ? 'var(--signal)' : 'var(--verify)'};">${fmtPct(pt.accuracy, 1)}</div>
+      </div>
+      <div>
+        <div class="meta-k">${escHtml(t(lang, 'weather_drop_label'))}</div>
+        <div class="meta-v tabular" style="color:${dropPp < -10 ? 'var(--signal)' : 'var(--ink)'};">${escHtml(dropTxt)}</div>
+      </div>
+      <div>
+        <div class="meta-k">${escHtml(t(lang, 'sm_ece'))}</div>
+        <div class="meta-v tabular">${fmtPct(pt.ece, 1)}</div>
+      </div>
+      <div>
+        <div class="meta-k">${escHtml(t(lang, 'sm_cov'))}</div>
+        <div class="meta-v tabular">${fmtPct(pt.conformal_05_coverage, 1)}</div>
+      </div>
+    `;
+  }
+}
+
 function renderStress() {
   const { stress, summary } = state;
   const noteEl = document.querySelector('#stress [data-i18n="stress_note"]');
@@ -337,18 +508,34 @@ function renderStress() {
       const pt = series[idx];
       const sevLbl = pt.severity === 0 ? t(lang, 'sev_clean') : `S${pt.severity}`;
       const isDrop = pt.accuracy < 0.80;
+      const isActive = idx === state.stressSeverity;
       return `
-        <div class="stress-frame ${isDrop ? 'is-drop' : ''}" aria-label="${t(lang, 'stress_tile_aria', { corr: corrLabel, sev: sevLbl, acc: fmtPct(pt.accuracy, 1) })}">
-          <img src="${src}" alt="${corrLabel} ${sevLbl}" loading="lazy" />
-          <div class="stress-frame-cap">
-            <span>${sevLbl}</span>
+        <button type="button" class="stress-frame ${isDrop ? 'is-drop' : ''} ${isActive ? 'is-active' : ''}" data-stress-sev="${idx}" aria-pressed="${isActive}" aria-label="${escHtml(t(lang, 'stress_tile_aria', { corr: corrLabel, sev: sevLbl, acc: fmtPct(pt.accuracy, 1) }))}">
+          <img src="${escHtml(src)}" alt="${escHtml(`${clsLbl} · ${corrLabel} ${sevLbl}`)}" loading="lazy" />
+          <span class="stress-frame-cap">
+            <span>${escHtml(sevLbl)}</span>
             <span class="tabular" style="${isDrop ? 'color:var(--signal);font-weight:600;' : ''}">${fmtPct(pt.accuracy, 1)}</span>
-          </div>
-        </div>`;
+          </span>
+        </button>`;
     }).join('');
+
+    stripGridEl.querySelectorAll('[data-stress-sev]').forEach((frame) => {
+      frame.addEventListener('click', () => {
+        state.stressSeverity = Number(frame.dataset.stressSev);
+        renderStress();
+      });
+    });
   }
 
-  renderStressChart(document.getElementById('stress-chart'), stress, state.stressMetric, lang);
+  renderStressLiveStage();
+  renderStressChart(
+    document.getElementById('stress-chart'),
+    stress,
+    state.stressMetric,
+    lang,
+    state.stressCorr,
+    state.stressSeverity,
+  );
 
   const tableWrapEl = document.getElementById('stress-table-wrap');
   if (tableWrapEl) {
@@ -356,20 +543,20 @@ function renderStress() {
       <table class="audit-table">
         <thead>
           <tr>
-            <th>${t(lang, 'severity')}</th>
-            <th>${t(lang, 'th_params')}</th>
-            <th>${t(lang, 'sm_acc')}</th>
-            <th>${t(lang, 'sm_f1')}</th>
-            <th>${t(lang, 'sm_ece')}</th>
-            <th>${t(lang, 'sm_cov')}</th>
-            <th>${t(lang, 'sm_size')}</th>
+            <th>${escHtml(t(lang, 'severity'))}</th>
+            <th>${escHtml(t(lang, 'th_params'))}</th>
+            <th>${escHtml(t(lang, 'sm_acc'))}</th>
+            <th>${escHtml(t(lang, 'sm_f1'))}</th>
+            <th>${escHtml(t(lang, 'sm_ece'))}</th>
+            <th>${escHtml(t(lang, 'sm_cov'))}</th>
+            <th>${escHtml(t(lang, 'sm_size'))}</th>
           </tr>
         </thead>
         <tbody>
           ${series.map((pt) => `
             <tr>
-              <td style="text-align:left;" class="mono">${pt.severity === 0 ? t(lang, 'sev_clean') : `S${pt.severity}`}</td>
-              <td class="mono" style="color:var(--ink-faint);">${pt.severity === 0 ? t(lang, 'stress_clean_param') : pt.param_label}</td>
+              <td style="text-align:left;" class="mono">${escHtml(pt.severity === 0 ? t(lang, 'sev_clean') : `S${pt.severity}`)}</td>
+              <td class="mono" style="color:var(--ink-faint);">${escHtml(pt.severity === 0 ? t(lang, 'stress_clean_param') : pt.param_label)}</td>
               <td class="mono tabular">${fmtPct(pt.accuracy)}</td>
               <td class="mono tabular">${fmtPct(pt.macro_f1)}</td>
               <td class="mono tabular">${fmtPct(pt.ece)}</td>
@@ -391,9 +578,13 @@ function renderMethodology() {
 
   const limListEl = document.getElementById('limitations-list');
   if (limListEl) {
-    limListEl.innerHTML = [1, 2, 3].map((idx) => (
-      `<li><strong>${t(lang, `lim_${idx}_title`)}</strong> ${t(lang, `lim_${idx}_body`)}</li>`
-    )).join('');
+    const standardLimits = [1, 2, 3].map((idx) => (
+      `<li><strong>${escHtml(t(lang, `lim_${idx}_title`))}</strong> ${escHtml(t(lang, `lim_${idx}_body`))}</li>`
+    ));
+    standardLimits.push(
+      `<li><strong>${escHtml(t(lang, 'lim_saturation_title'))}</strong> ${escHtml(t(lang, 'lim_saturation_body'))}</li>`,
+    );
+    limListEl.innerHTML = standardLimits.join('');
   }
 
   const methListEl = document.getElementById('method-list');
@@ -431,6 +622,14 @@ function renderMethodology() {
     methListEl.innerHTML = items.map((s) => `<li>${s}</li>`).join('');
   }
 
+  const linksEl = document.getElementById('method-links');
+  if (linksEl) {
+    linksEl.innerHTML = `
+      <a href="${REPO_URL}" target="_blank" rel="noopener noreferrer">${escHtml(t(lang, 'link_repo'))} ↗</a>
+      <a href="${NOTEBOOK_URL}" target="_blank" rel="noopener noreferrer">${escHtml(t(lang, 'link_notebook'))} ↗</a>
+    `;
+  }
+
   const footerMeta = document.getElementById('footer-meta');
   if (footerMeta) {
     footerMeta.textContent = t(lang, 'footer_meta_fmt', {
@@ -444,10 +643,99 @@ function renderAll() {
   if (!state.summary) return;
   renderOverview();
   if (cmCtrl) cmCtrl.render();
+  if (guessCtrl) guessCtrl.render();
   if (galleryCtrl) galleryCtrl.render();
   renderCalibrationAndConformal();
   renderStress();
   renderMethodology();
+}
+
+// A6 Deep Linking helpers
+function replaceHashQuietly(hash) {
+  try {
+    if (window.location.hash !== hash) {
+      window.history.replaceState(null, '', hash);
+    }
+  } catch (_) {}
+}
+
+function applyHashDeepLink({ scroll = true } = {}) {
+  const raw = window.location.hash || '';
+  if (!raw || raw === '#') return;
+  const [secPart, queryPart = ''] = raw.slice(1).split('?');
+  const params = new URLSearchParams(queryPart);
+
+  if (secPart === 'confusion') {
+    const pair = params.get('pair');
+    if (pair && cmCtrl) {
+      const [trueCls, predCls] = pair.split(':');
+      if (trueCls && predCls) cmCtrl.selectPair(decodeURIComponent(trueCls), decodeURIComponent(predCls));
+    }
+    if (scroll) {
+      const el = document.getElementById('confusion');
+      if (el) el.scrollIntoView({ behavior: 'smooth' });
+    }
+    return;
+  }
+
+  if (secPart === 'gallery') {
+    const tile = params.get('tile');
+    if (tile && galleryCtrl && state.samples) {
+      const decoded = decodeURIComponent(tile);
+      if (state.samples.samples.some((s) => s.image_id === decoded)) {
+        galleryCtrl.selectSampleById(decoded, { silent: true });
+      }
+    }
+    if (scroll) {
+      const el = document.getElementById('gallery');
+      if (el) el.scrollIntoView({ behavior: 'smooth' });
+    }
+    return;
+  }
+
+  if (scroll) {
+    const target = document.getElementById(secPart);
+    if (target) target.scrollIntoView({ behavior: 'smooth' });
+  }
+}
+
+function buildShareUrl(baseHash) {
+  const base = window.location.href.split('#')[0];
+  let hash = baseHash;
+  if (baseHash === '#confusion' && cmCtrl) {
+    const pair = cmCtrl.getSelectedPair();
+    if (pair) {
+      hash = `#confusion?pair=${encodeURIComponent(pair.trueClass)}:${encodeURIComponent(pair.predClass)}`;
+    }
+  } else if (baseHash === '#gallery' && galleryCtrl) {
+    const tid = galleryCtrl.getSelectedId();
+    if (tid) {
+      hash = `#gallery?tile=${encodeURIComponent(tid)}`;
+    }
+  }
+  return `${base}${hash}`;
+}
+
+async function copyText(text) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch (_) {}
+  }
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.setAttribute('readonly', '');
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  let ok = false;
+  try {
+    ok = document.execCommand('copy');
+  } catch (_) {}
+  document.body.removeChild(ta);
+  return ok;
 }
 
 function bindEvents() {
@@ -526,6 +814,34 @@ function bindEvents() {
     });
   });
 
+  const stressSlider = document.getElementById('stress-slider');
+  if (stressSlider) {
+    stressSlider.addEventListener('input', (ev) => {
+      state.stressSeverity = Number(ev.target.value);
+      renderStress();
+    });
+  }
+
+  // A6 Copy link buttons
+  document.querySelectorAll('.copy-link-btn[data-copy-link]').forEach((btn) => {
+    let resetTimer = null;
+    btn.addEventListener('click', async () => {
+      const url = buildShareUrl(btn.dataset.copyLink);
+      await copyText(url);
+      btn.classList.add('is-copied');
+      btn.textContent = t(lang, 'copied_link');
+      if (resetTimer) clearTimeout(resetTimer);
+      resetTimer = setTimeout(() => {
+        btn.classList.remove('is-copied');
+        btn.textContent = t(lang, 'copy_link');
+      }, 1800);
+    });
+  });
+
+  window.addEventListener('hashchange', () => {
+    if (state.summary) applyHashDeepLink({ scroll: true });
+  });
+
   // Portfolio embed visibility protocol support
   window.addEventListener('message', (ev) => {
     const d = ev.data;
@@ -533,17 +849,48 @@ function bindEvents() {
     document.documentElement.classList.toggle('is-embed-hidden', !d.visible);
   });
 
-  // Active section highlight in nav
+  // Active section highlight in nav (deterministic scroll-spy)
   const navLinks = Array.from(document.querySelectorAll('.nav-link'));
-  if (navLinks.length > 0 && 'IntersectionObserver' in window) {
-    const io = new IntersectionObserver((entries) => {
-      const vis = entries.filter((e) => e.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-      if (vis.length > 0) {
-        const id = `#${vis[0].target.id}`;
-        navLinks.forEach((lnk) => lnk.classList.toggle('is-active', lnk.getAttribute('href') === id));
+  const sections = Array.from(document.querySelectorAll('main > section[id]'));
+  if (navLinks.length > 0 && sections.length > 0) {
+    const topbar = document.querySelector('.topbar');
+    let spyTicking = false;
+
+    const updateActiveNav = () => {
+      spyTicking = false;
+      const topbarH = topbar ? topbar.getBoundingClientRect().height : 56;
+      const anchorY = window.scrollY + topbarH + 80;
+      const docBottom = Math.ceil(window.scrollY + window.innerHeight);
+      const docHeight = document.documentElement.scrollHeight;
+
+      let activeId = sections[0].id;
+      if (docBottom >= docHeight - 2) {
+        activeId = sections[sections.length - 1].id;
+      } else {
+        for (const sec of sections) {
+          if (sec.offsetTop <= anchorY) {
+            activeId = sec.id;
+          } else {
+            break;
+          }
+        }
       }
-    }, { rootMargin: '-20% 0px -65% 0px', threshold: [0.1, 0.35] });
-    document.querySelectorAll('main > section[id]').forEach((sec) => io.observe(sec));
+      const targetHref = `#${activeId}`;
+      navLinks.forEach((lnk) => {
+        lnk.classList.toggle('is-active', lnk.getAttribute('href') === targetHref);
+      });
+    };
+
+    const scheduleSpy = () => {
+      if (!spyTicking) {
+        spyTicking = true;
+        window.requestAnimationFrame(updateActiveNav);
+      }
+    };
+
+    window.addEventListener('scroll', scheduleSpy, { passive: true });
+    window.addEventListener('resize', scheduleSpy, { passive: true });
+    updateActiveNav();
   }
 }
 
@@ -553,9 +900,21 @@ async function fetchJson(url) {
   return res.json();
 }
 
-async function init() {
-  applyStaticI18n();
-  bindEvents();
+function setLoadingUI(isLoading) {
+  const appRoot = document.getElementById('app-root');
+  const loadingBanner = document.getElementById('loading-banner');
+  if (appRoot) appRoot.classList.toggle('is-loading', isLoading);
+  if (loadingBanner) loadingBanner.hidden = !isLoading;
+}
+
+async function loadAuditData() {
+  const errBox = document.getElementById('error-container');
+  if (errBox) {
+    errBox.hidden = true;
+    errBox.innerHTML = '';
+  }
+  setLoadingUI(true);
+
   try {
     const [summary, cm, calConf, stress, samples] = await Promise.all([
       fetchJson('data/summary.json'),
@@ -570,21 +929,52 @@ async function init() {
     state.stress = stress;
     state.samples = samples;
 
-    galleryCtrl = createGalleryController({ samplesData: samples, getLang: () => lang });
+    galleryCtrl = createGalleryController({
+      samplesData: samples,
+      onTileChange: (tileId) => {
+        replaceHashQuietly(`#gallery?tile=${encodeURIComponent(tileId)}`);
+      },
+      getLang: () => lang,
+    });
     cmCtrl = createConfusionMatrixController({
       cmData: cm,
       samplesData: samples,
       onSelectSample: (sid) => galleryCtrl.selectSampleById(sid),
+      onPairChange: (trueCls, predCls) => {
+        replaceHashQuietly(`#confusion?pair=${encodeURIComponent(trueCls)}:${encodeURIComponent(predCls)}`);
+      },
       getLang: () => lang,
     });
+    guessCtrl = createGuessGameController({
+      samplesData: samples,
+      onInspectSample: (sid) => galleryCtrl.selectSampleById(sid),
+      getLang: () => lang,
+    });
+
+    setLoadingUI(false);
     renderAll();
+    applyHashDeepLink({ scroll: true });
   } catch (err) {
-    const errBox = document.getElementById('error-container');
+    setLoadingUI(false);
     if (errBox) {
       errBox.hidden = false;
-      errBox.innerHTML = `<div class="error-banner"><strong>${t(lang, 'err_title')}</strong><p style="margin:6px 0 0;">${t(lang, 'err_body')} <span class="mono">(${String(err.message)})</span></p></div>`;
+      errBox.innerHTML = `
+        <div class="error-banner" role="alert">
+          <strong>${escHtml(t(lang, 'err_title'))}</strong>
+          <p style="margin:6px 0 10px;">${escHtml(t(lang, 'err_body'))} <span class="mono">(${escHtml(String(err.message))})</span></p>
+          <button type="button" class="toggle-btn" id="retry-load-btn">${escHtml(t(lang, 'retry_btn'))}</button>
+        </div>`;
+      const retryBtn = document.getElementById('retry-load-btn');
+      if (retryBtn) retryBtn.addEventListener('click', () => loadAuditData());
     }
   }
+}
+
+function init() {
+  initGlossaryPopover(() => lang);
+  applyStaticI18n();
+  bindEvents();
+  loadAuditData();
 }
 
 init();

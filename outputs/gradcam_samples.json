@@ -3,7 +3,7 @@
   "total_test_images": 4050,
   "total_test_misclassified": 49,
   "total_test_uncertain_05": 0,
-  "exported_count": 79,
+  "exported_count": 89,
   "samples": [
     {
       "image_id": "AnnualCrop_1441",
@@ -239,6 +239,43 @@
       ],
       "orig_url": "assets/samples/AnnualCrop_2853_orig.webp",
       "cam_url": "assets/samples/AnnualCrop_2853_cam.webp"
+    },
+    {
+      "image_id": "AnnualCrop_2855",
+      "true_idx": 0,
+      "true_class": "AnnualCrop",
+      "pred_idx": 0,
+      "pred_class": "AnnualCrop",
+      "is_correct": true,
+      "confidence": 0.999993,
+      "true_prob": 0.999993,
+      "probs": [
+        0.999993,
+        0.0,
+        0.0,
+        3e-06,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        3e-06,
+        0.0
+      ],
+      "conformal_05": [
+        "AnnualCrop"
+      ],
+      "conformal_05_size": 1,
+      "conformal_05_covered": true,
+      "conformal_10": [
+        "AnnualCrop"
+      ],
+      "conformal_10_size": 1,
+      "conformal_10_covered": true,
+      "tags": [
+        "correct"
+      ],
+      "orig_url": "assets/samples/AnnualCrop_2855_orig.webp",
+      "cam_url": "assets/samples/AnnualCrop_2855_cam.webp"
     },
     {
       "image_id": "AnnualCrop_2953",
@@ -556,6 +593,43 @@
       "cam_url": "assets/samples/Forest_1973_cam.webp"
     },
     {
+      "image_id": "Forest_24",
+      "true_idx": 1,
+      "true_class": "Forest",
+      "pred_idx": 1,
+      "pred_class": "Forest",
+      "is_correct": true,
+      "confidence": 0.999967,
+      "true_prob": 0.999967,
+      "probs": [
+        8e-06,
+        0.999967,
+        1e-06,
+        1.3e-05,
+        1e-06,
+        3e-06,
+        1e-06,
+        1e-06,
+        4e-06,
+        1e-06
+      ],
+      "conformal_05": [
+        "Forest"
+      ],
+      "conformal_05_size": 1,
+      "conformal_05_covered": true,
+      "conformal_10": [
+        "Forest"
+      ],
+      "conformal_10_size": 1,
+      "conformal_10_covered": true,
+      "tags": [
+        "correct"
+      ],
+      "orig_url": "assets/samples/Forest_24_orig.webp",
+      "cam_url": "assets/samples/Forest_24_cam.webp"
+    },
+    {
       "image_id": "Forest_287",
       "true_idx": 1,
       "true_class": "Forest",
@@ -628,6 +702,43 @@
       ],
       "orig_url": "assets/samples/HerbaceousVegetation_1044_orig.webp",
       "cam_url": "assets/samples/HerbaceousVegetation_1044_cam.webp"
+    },
+    {
+      "image_id": "HerbaceousVegetation_1111",
+      "true_idx": 2,
+      "true_class": "HerbaceousVegetation",
+      "pred_idx": 2,
+      "pred_class": "HerbaceousVegetation",
+      "is_correct": true,
+      "confidence": 0.999994,
+      "true_prob": 0.999994,
+      "probs": [
+        0.0,
+        5e-06,
+        0.999994,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1e-06,
+        0.0
+      ],
+      "conformal_05": [
+        "HerbaceousVegetation"
+      ],
+      "conformal_05_size": 1,
+      "conformal_05_covered": true,
+      "conformal_10": [
+        "HerbaceousVegetation"
+      ],
+      "conformal_10_size": 1,
+      "conformal_10_covered": true,
+      "tags": [
+        "correct"
+      ],
+      "orig_url": "assets/samples/HerbaceousVegetation_1111_orig.webp",
+      "cam_url": "assets/samples/HerbaceousVegetation_1111_cam.webp"
     },
     {
       "image_id": "HerbaceousVegetation_1308",
@@ -968,6 +1079,43 @@
       "cam_url": "assets/samples/HerbaceousVegetation_813_cam.webp"
     },
     {
+      "image_id": "Highway_1117",
+      "true_idx": 3,
+      "true_class": "Highway",
+      "pred_idx": 3,
+      "pred_class": "Highway",
+      "is_correct": true,
+      "confidence": 0.999963,
+      "true_prob": 0.999963,
+      "probs": [
+        0.0,
+        0.0,
+        1e-06,
+        0.999963,
+        2e-06,
+        0.0,
+        2e-06,
+        1e-06,
+        3.1e-05,
+        0.0
+      ],
+      "conformal_05": [
+        "Highway"
+      ],
+      "conformal_05_size": 1,
+      "conformal_05_covered": true,
+      "conformal_10": [
+        "Highway"
+      ],
+      "conformal_10_size": 1,
+      "conformal_10_covered": true,
+      "tags": [
+        "correct"
+      ],
+      "orig_url": "assets/samples/Highway_1117_orig.webp",
+      "cam_url": "assets/samples/Highway_1117_cam.webp"
+    },
+    {
       "image_id": "Highway_1633",
       "true_idx": 3,
       "true_class": "Highway",
@@ -1215,6 +1363,43 @@
       ],
       "orig_url": "assets/samples/Industrial_176_orig.webp",
       "cam_url": "assets/samples/Industrial_176_cam.webp"
+    },
+    {
+      "image_id": "Industrial_1777",
+      "true_idx": 4,
+      "true_class": "Industrial",
+      "pred_idx": 4,
+      "pred_class": "Industrial",
+      "is_correct": true,
+      "confidence": 0.999989,
+      "true_prob": 0.999989,
+      "probs": [
+        0.0,
+        0.0,
+        0.0,
+        1e-06,
+        0.999989,
+        1e-06,
+        2e-06,
+        1e-06,
+        6e-06,
+        0.0
+      ],
+      "conformal_05": [
+        "Industrial"
+      ],
+      "conformal_05_size": 1,
+      "conformal_05_covered": true,
+      "conformal_10": [
+        "Industrial"
+      ],
+      "conformal_10_size": 1,
+      "conformal_10_covered": true,
+      "tags": [
+        "correct"
+      ],
+      "orig_url": "assets/samples/Industrial_1777_orig.webp",
+      "cam_url": "assets/samples/Industrial_1777_cam.webp"
     },
     {
       "image_id": "Industrial_2279",
@@ -1530,6 +1715,43 @@
       "cam_url": "assets/samples/Pasture_254_cam.webp"
     },
     {
+      "image_id": "Pasture_363",
+      "true_idx": 5,
+      "true_class": "Pasture",
+      "pred_idx": 5,
+      "pred_class": "Pasture",
+      "is_correct": true,
+      "confidence": 0.999997,
+      "true_prob": 0.999997,
+      "probs": [
+        0.0,
+        0.0,
+        2e-06,
+        0.0,
+        0.0,
+        0.999997,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "conformal_05": [
+        "Pasture"
+      ],
+      "conformal_05_size": 1,
+      "conformal_05_covered": true,
+      "conformal_10": [
+        "Pasture"
+      ],
+      "conformal_10_size": 1,
+      "conformal_10_covered": true,
+      "tags": [
+        "correct"
+      ],
+      "orig_url": "assets/samples/Pasture_363_orig.webp",
+      "cam_url": "assets/samples/Pasture_363_cam.webp"
+    },
+    {
       "image_id": "Pasture_474",
       "true_idx": 5,
       "true_class": "Pasture",
@@ -1664,6 +1886,43 @@
       ],
       "orig_url": "assets/samples/Pasture_789_orig.webp",
       "cam_url": "assets/samples/Pasture_789_cam.webp"
+    },
+    {
+      "image_id": "PermanentCrop_142",
+      "true_idx": 6,
+      "true_class": "PermanentCrop",
+      "pred_idx": 6,
+      "pred_class": "PermanentCrop",
+      "is_correct": true,
+      "confidence": 0.999996,
+      "true_prob": 0.999996,
+      "probs": [
+        0.0,
+        0.0,
+        1e-06,
+        0.0,
+        0.0,
+        2e-06,
+        0.999996,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "conformal_05": [
+        "PermanentCrop"
+      ],
+      "conformal_05_size": 1,
+      "conformal_05_covered": true,
+      "conformal_10": [
+        "PermanentCrop"
+      ],
+      "conformal_10_size": 1,
+      "conformal_10_covered": true,
+      "tags": [
+        "correct"
+      ],
+      "orig_url": "assets/samples/PermanentCrop_142_orig.webp",
+      "cam_url": "assets/samples/PermanentCrop_142_cam.webp"
     },
     {
       "image_id": "PermanentCrop_1481",
@@ -2243,6 +2502,43 @@
       "cam_url": "assets/samples/PermanentCrop_918_cam.webp"
     },
     {
+      "image_id": "Residential_1453",
+      "true_idx": 7,
+      "true_class": "Residential",
+      "pred_idx": 7,
+      "pred_class": "Residential",
+      "is_correct": true,
+      "confidence": 0.99999,
+      "true_prob": 0.99999,
+      "probs": [
+        0.0,
+        0.0,
+        0.0,
+        1e-06,
+        1e-06,
+        0.0,
+        2e-06,
+        0.99999,
+        1e-06,
+        5e-06
+      ],
+      "conformal_05": [
+        "Residential"
+      ],
+      "conformal_05_size": 1,
+      "conformal_05_covered": true,
+      "conformal_10": [
+        "Residential"
+      ],
+      "conformal_10_size": 1,
+      "conformal_10_covered": true,
+      "tags": [
+        "correct"
+      ],
+      "orig_url": "assets/samples/Residential_1453_orig.webp",
+      "cam_url": "assets/samples/Residential_1453_cam.webp"
+    },
+    {
       "image_id": "Residential_2541",
       "true_idx": 7,
       "true_class": "Residential",
@@ -2385,6 +2681,43 @@
       ],
       "orig_url": "assets/samples/Residential_82_orig.webp",
       "cam_url": "assets/samples/Residential_82_cam.webp"
+    },
+    {
+      "image_id": "River_1563",
+      "true_idx": 8,
+      "true_class": "River",
+      "pred_idx": 8,
+      "pred_class": "River",
+      "is_correct": true,
+      "confidence": 0.999996,
+      "true_prob": 0.999996,
+      "probs": [
+        0.0,
+        0.0,
+        0.0,
+        1e-06,
+        1e-06,
+        0.0,
+        0.0,
+        0.0,
+        0.999996,
+        1e-06
+      ],
+      "conformal_05": [
+        "River"
+      ],
+      "conformal_05_size": 1,
+      "conformal_05_covered": true,
+      "conformal_10": [
+        "River"
+      ],
+      "conformal_10_size": 1,
+      "conformal_10_covered": true,
+      "tags": [
+        "correct"
+      ],
+      "orig_url": "assets/samples/River_1563_orig.webp",
+      "cam_url": "assets/samples/River_1563_cam.webp"
     },
     {
       "image_id": "River_1941",
@@ -2706,6 +3039,43 @@
       ],
       "orig_url": "assets/samples/SeaLake_1378_orig.webp",
       "cam_url": "assets/samples/SeaLake_1378_cam.webp"
+    },
+    {
+      "image_id": "SeaLake_2015",
+      "true_idx": 9,
+      "true_class": "SeaLake",
+      "pred_idx": 9,
+      "pred_class": "SeaLake",
+      "is_correct": true,
+      "confidence": 0.999996,
+      "true_prob": 0.999996,
+      "probs": [
+        3e-06,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.999996
+      ],
+      "conformal_05": [
+        "SeaLake"
+      ],
+      "conformal_05_size": 1,
+      "conformal_05_covered": true,
+      "conformal_10": [
+        "SeaLake"
+      ],
+      "conformal_10_size": 1,
+      "conformal_10_covered": true,
+      "tags": [
+        "correct"
+      ],
+      "orig_url": "assets/samples/SeaLake_2015_orig.webp",
+      "cam_url": "assets/samples/SeaLake_2015_cam.webp"
     },
     {
       "image_id": "SeaLake_2431",

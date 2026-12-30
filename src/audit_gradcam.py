@@ -92,7 +92,7 @@ def curate_sample_indices(
     mask_05: np.ndarray,
     max_misclassified: int = 120,
     max_uncertain: int = 40,
-    correct_per_class: int = 3,
+    correct_per_class: int = 4,
 ) -> tuple[list[int], dict[int, list[str]]]:
     """Deterministically curate misclassified, conformal-uncertain, and correct samples."""
     preds = probs.argmax(axis=1)
@@ -147,7 +147,7 @@ def curate_sample_indices(
     for i in extra_unc[:max_uncertain]:
         add_idx(i, "uncertain")
 
-    # 3. Correct high-confidence anchors (3 per class = 30)
+    # 3. Correct high-confidence anchors (4 per class = 40)
     for cls_i in range(NUM_CLASSES):
         corr_cls = np.where((labels == cls_i) & (preds == cls_i) & (sizes_05 == 1))[0]
         if len(corr_cls) == 0:
@@ -213,9 +213,8 @@ def run_gradcam_export() -> dict:
 
         with Image.open(RAW_DIR / row["rel_path"]) as img:
             rgb = img.convert("RGB")
-            orig_big = rgb.resize(SAMPLE_EXPORT_SIZE, resample=Image.Resampling.BICUBIC)
             orig_name = f"{img_id}_orig.webp"
-            orig_big.save(DOCS_SAMPLES_DIR / orig_name, format="WEBP", quality=WEBP_QUALITY)
+            rgb.save(DOCS_SAMPLES_DIR / orig_name, format="WEBP", lossless=True)
             inp = tf(rgb).unsqueeze(0).to(device)
 
         cam_map = gradcam.compute(inp, pred_idx)
