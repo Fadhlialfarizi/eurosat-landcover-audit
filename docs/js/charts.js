@@ -182,20 +182,29 @@ export function renderPerClassChart(container, perClass, classLabels, lang = 'en
     grp.appendChild(el('title', {}, tooltipParts.join(' · ')));
 
     const rowLabelText = `${label} (n=${support})${isLowErr ? ' †' : ''}`;
+    grp.appendChild(el('rect', {
+      x: padL - 12,
+      y: cy - 3.5,
+      width: 7,
+      height: 7,
+      rx: 2,
+      fill: clsColor,
+    }));
     grp.appendChild(el('text', {
-      x: padL - 8, y: cy + 3.5,
+      x: padL - 16, y: cy + 3.5,
       'text-anchor': 'end',
       fill: 'var(--ink-muted)',
       'font-size': 10,
     }, rowLabelText));
 
-    // Earth-toned flat F1 bar (sharp Survey Plate edges, paired with direct labels & CI markers)
+    // Vivid 10-class earth-toned F1 bar (tidy 3px corner radius)
     const xF1 = xOf(d.f1);
     grp.appendChild(el('rect', {
       x: padL, y: cy - 5,
       width: Math.max(2, xF1 - padL), height: 10,
+      rx: 3,
       fill: clsColor,
-      opacity: '0.86',
+      opacity: '0.92',
     }));
 
     // Wilson 95% CI whisker around recall
@@ -682,8 +691,8 @@ export function renderStressChart(
   container.innerHTML = '';
 
   const seriesMeta = [
-    { key: 'fog_haze', color: 'var(--ink)', dash: '', shape: 'circle', label: t(lang, 'corr_fog') },
-    { key: 'brightness_drop', color: 'var(--ink-muted)', dash: '5 3', shape: 'square', label: t(lang, 'corr_bright') },
+    { key: 'fog_haze', color: 'var(--cls-8)', dash: '', shape: 'circle', label: t(lang, 'corr_fog') },
+    { key: 'brightness_drop', color: 'var(--cls-4)', dash: '5 3', shape: 'square', label: t(lang, 'corr_bright') },
     { key: 'gaussian_noise', color: 'var(--signal-mark)', dash: '', shape: 'diamond', label: t(lang, 'corr_noise') },
   ];
 

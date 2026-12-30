@@ -6,7 +6,7 @@
   <title>EuroSAT Satellite Land-Cover Audit</title>
   <meta name="description" content="How accurately does AI classify European satellite photos—and when does it fail? Tested on 4,050 unseen Sentinel-2 images." />
   <meta name="author" content="Muhamad Fadhli Alfarizi" />
-  <meta name="theme-color" content="#F3F0E8" />
+  <meta name="theme-color" content="#F4F0E6" />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="EuroSAT Satellite Land-Cover Audit" />
   <meta property="og:description" content="How accurately does AI classify European satellite photos—and when does it fail? Tested on 4,050 unseen Sentinel-2 images." />
@@ -14,10 +14,10 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" />
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,SOFT,WONK,wght@0,9..144,50,1,500;0,9..144,50,1,600;0,9..144,50,1,700;1,9..144,50,1,500&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,SOFT,WONK,wght@0,9..144,50,1,500;0,9..144,50,1,600;0,9..144,50,1,700;1,9..144,50,1,500&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" />
   <noscript>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,SOFT,WONK,wght@0,9..144,50,1,500;0,9..144,50,1,600;0,9..144,50,1,700;1,9..144,50,1,500&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" />
   </noscript>
 
   <script>
@@ -31,7 +31,7 @@
       var theme = (savedTheme === 'light' || savedTheme === 'dark') ? savedTheme : 'light';
       document.documentElement.setAttribute('data-theme', theme);
       var metaTheme = document.querySelector('meta[name="theme-color"]');
-      if (metaTheme) metaTheme.setAttribute('content', theme === 'dark' ? '#101A15' : '#F3F0E8');
+      if (metaTheme) metaTheme.setAttribute('content', theme === 'dark' ? '#101915' : '#F4F0E6');
     } catch (_) {
       document.documentElement.setAttribute('data-theme', 'light');
     }
@@ -45,9 +45,9 @@
     } catch (_) {}
   </script>
 
-  <link rel="stylesheet" href="css/tokens.css?v=5" />
-  <link rel="stylesheet" href="css/base.css?v=5" />
-  <link rel="stylesheet" href="css/components.css?v=5" />
+  <link rel="stylesheet" href="css/tokens.css?v=6" />
+  <link rel="stylesheet" href="css/base.css?v=6" />
+  <link rel="stylesheet" href="css/components.css?v=6" />
 </head>
 <body>
   <a href="#app-root" class="skip-link" data-i18n="skip">Skip to content</a>
@@ -134,6 +134,15 @@
           <figcaption id="hero-mosaic-caption" class="mosaic-caption mono" data-i18n="mosaic_caption_default">Hover or tap any 64×64 Sentinel-2 tile to read its label and model confidence</figcaption>
         </figure>
       </div>
+
+      <!-- 10-Class Atlas Berwarna Color Key Strip -->
+      <section class="atlas-strip" id="atlas-class-strip" aria-labelledby="atlas-strip-heading">
+        <div class="atlas-strip-head">
+          <h2 id="atlas-strip-heading" data-i18n="atlas_strip_title">10 Land-Cover Classes · Color Key</h2>
+          <span class="atlas-strip-hint" data-i18n="atlas_strip_hint">Click any class to inspect its satellite tiles</span>
+        </div>
+        <div class="atlas-chip-list" id="atlas-chip-list"></div>
+      </section>
 
       <!-- Unified 3-Column Verdict Strip (eliminates duplicate KPI strip) -->
       <section class="verdict-block" id="verdict-block" aria-labelledby="verdict-heading">
@@ -436,13 +445,13 @@
             <div id="stress-chart"></div>
             <div class="legend-row">
               <span class="legend-item">
-                <span class="legend-swatch" style="background:var(--series-primary)"></span>
-                <span class="legend-swatch is-dot" style="background:var(--series-primary)"></span>
+                <span class="legend-swatch" style="background:var(--cls-8)"></span>
+                <span class="legend-swatch is-dot" style="background:var(--cls-8)"></span>
                 <span data-i18n="corr_fog">Fog / Haze</span>
               </span>
               <span class="legend-item">
-                <span class="legend-swatch is-dashed" style="border-color:var(--series-secondary)"></span>
-                <span class="legend-swatch is-square" style="background:var(--series-secondary)"></span>
+                <span class="legend-swatch is-dashed" style="border-color:var(--cls-4)"></span>
+                <span class="legend-swatch is-square" style="background:var(--cls-4)"></span>
                 <span data-i18n="corr_bright">Darkness</span>
               </span>
               <span class="legend-item">
@@ -503,6 +512,6 @@
   </footer>
 
   <div id="glossary-popover" class="glossary-popover" role="tooltip" hidden></div>
-  <script type="module" src="js/app.js?v=5"></script>
+  <script type="module" src="js/app.js?v=6"></script>
 </body>
 </html>

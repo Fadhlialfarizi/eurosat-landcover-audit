@@ -1,18 +1,18 @@
-/* EuroSAT Land-Cover Audit — "The Survey Plate" Design Tokens
-   Light Warm Paper (default) + Dark Forest Ink via html[data-theme="dark"]
-   Flat archival hairline system — zero drop shadows, zero glassmorphism. */
+/* EuroSAT Land-Cover Audit — "Atlas Berwarna" Design Tokens (Phase C)
+   Warm archival paper canvas + vivid 10-class CVD-safe cartographic earth tones
+   + dynamic Fraunces / Plus Jakarta Sans / JetBrains Mono typography. */
 
 :root,
 html[data-theme="light"] {
   color-scheme: light;
 
   /* Warm archival paper canvas & matte surfaces */
-  --paper: #F3F0E8;
-  --surface: #FAF8F3;
-  --surface-recessed: #EAE5D9;
-  --surface-hover: #E2DCCD;
+  --paper: #F4F0E6;
+  --surface: #FCFBF7;
+  --surface-recessed: #EAE4D6;
+  --surface-hover: #E0D8C6;
 
-  /* Crisp 1px hairline rules */
+  /* Crisp hairline rules */
   --border: #D9D2C4;
   --border-strong: #B4AB99;
 
@@ -23,29 +23,39 @@ html[data-theme="light"] {
 
   /* Restrained editorial accents */
   --signal: #B93B14;         /* Survey orange-red for text (>= 4.9:1 on --paper & --surface) */
-  --signal-mark: #D2491F;    /* For chart marks, ticks, and borders */
-  --signal-soft: rgba(210, 73, 31, 0.10);
+  --signal-mark: #D9481C;    /* For chart marks, ticks, and borders */
+  --signal-soft: rgba(217, 72, 28, 0.11);
 
-  --field: #2F6B4F;          /* Muted field green, sparing accent */
-  --field-soft: rgba(47, 107, 79, 0.10);
+  --field: #1F6E4A;          /* Vibrant muted field green */
+  --field-soft: rgba(31, 110, 74, 0.11);
 
   /* Confusion matrix & SVG chart coordinate primitives */
-  --cm-diag-base: 47, 107, 79;
-  --cm-err-base: 210, 73, 31;
+  --cm-diag-base: 31, 110, 74;
+  --cm-err-base: 217, 72, 28;
   --chart-grid: rgba(20, 35, 28, 0.10);
   --chart-axis: rgba(20, 35, 28, 0.34);
 
-  /* 10-class CVD-safe earth-toned land-cover palette */
-  --cls-0: #B88B3B;          /* AnnualCrop */
-  --cls-1: #2A5C45;          /* Forest */
-  --cls-2: #6E8F5E;          /* HerbaceousVegetation */
-  --cls-3: #6C6F72;          /* Highway */
-  --cls-4: #7E687B;          /* Industrial */
-  --cls-5: #8E9747;          /* Pasture */
-  --cls-6: #B86A42;          /* PermanentCrop */
-  --cls-7: #A8544E;          /* Residential */
-  --cls-8: #367A8A;          /* River */
-  --cls-9: #285570;          /* SeaLake */
+  /* 10-class vivid CVD-safe cartographic earth-tone palette */
+  --cls-0: #D48A17;          /* AnnualCrop */
+  --cls-0-soft: rgba(212, 138, 23, 0.14);
+  --cls-1: #1D7A4C;          /* Forest */
+  --cls-1-soft: rgba(29, 122, 76, 0.13);
+  --cls-2: #5CA338;          /* HerbaceousVegetation */
+  --cls-2-soft: rgba(92, 163, 56, 0.14);
+  --cls-3: #5C6773;          /* Highway */
+  --cls-3-soft: rgba(92, 103, 115, 0.14);
+  --cls-4: #8B5CA8;          /* Industrial */
+  --cls-4-soft: rgba(139, 92, 168, 0.13);
+  --cls-5: #9EB82A;          /* Pasture */
+  --cls-5-soft: rgba(158, 184, 42, 0.15);
+  --cls-6: #D45D2A;          /* PermanentCrop */
+  --cls-6-soft: rgba(212, 93, 42, 0.14);
+  --cls-7: #C93E58;          /* Residential */
+  --cls-7-soft: rgba(201, 62, 88, 0.13);
+  --cls-8: #168BA3;          /* River */
+  --cls-8-soft: rgba(22, 139, 163, 0.14);
+  --cls-9: #25589E;          /* SeaLake */
+  --cls-9-soft: rgba(37, 88, 158, 0.13);
 
   /* Clean core aliases */
   --bg: var(--paper);
@@ -66,13 +76,13 @@ html[data-theme="light"] {
   --amber-soft: var(--signal-soft);
   --coral: var(--signal);
   --coral-soft: var(--signal-soft);
-  --slate-blue: var(--ink-faint);
-  --slate-blue-soft: rgba(85, 102, 93, 0.12);
+  --slate-blue: var(--cls-8);
+  --slate-blue-soft: var(--cls-8-soft);
 
-  /* Typography — EXACTLY 3 editorial roles */
-  --font-serif: "Newsreader", Georgia, "Times New Roman", serif;
-  --font-sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
+  /* Typography — 3 dynamic editorial roles */
+  --font-serif: "Fraunces", Georgia, "Times New Roman", serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
 
   /* Editorial spatial rhythm */
   --space-1: 4px;
@@ -86,11 +96,13 @@ html[data-theme="light"] {
   --space-12: 72px;
   --space-14: 112px;
 
-  /* Architectural flat geometry */
+  /* Cohesive tidy geometry & tactile card elevation */
   --radius-none: 0px;
-  --radius-sm: 2px;
-  --radius-md: 2px;
-  --nav-h: 52px;
+  --radius-tile: 4px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --shadow-card: 0 1px 2px rgba(20, 35, 28, 0.05), 0 4px 12px rgba(20, 35, 28, 0.04);
+  --nav-h: 54px;
   --max-w: 1280px;
 }
 
@@ -98,43 +110,55 @@ html[data-theme="dark"] {
   color-scheme: dark;
 
   /* Deep forest survey ink canvas */
-  --paper: #101A15;
-  --surface: #16231C;
+  --paper: #101915;
+  --surface: #16221C;
   --surface-recessed: #1D2C24;
-  --surface-hover: #24362C;
+  --surface-hover: #25382E;
 
   /* Hairline rules */
   --border: #2A3B32;
   --border-strong: #465B50;
 
-  /* Ink hierarchy (WCAG AA/AAA on #101A15 and #16231C) */
+  /* Ink hierarchy (WCAG AA/AAA on #101915 and #16221C) */
   --ink: #F0ECE2;
   --ink-muted: #C2C8BE;
   --ink-faint: #98A39B;
 
   /* Accents */
-  --signal: #E66B45;
-  --signal-mark: #E66B45;
-  --signal-soft: rgba(230, 107, 69, 0.14);
+  --signal: #F0724B;
+  --signal-mark: #F0724B;
+  --signal-soft: rgba(240, 114, 75, 0.16);
 
-  --field: #63B08A;
-  --field-soft: rgba(99, 176, 138, 0.14);
+  --field: #56C28E;
+  --field-soft: rgba(86, 194, 142, 0.16);
 
   /* Confusion matrix & SVG chart coordinate primitives */
-  --cm-diag-base: 99, 176, 138;
-  --cm-err-base: 230, 107, 69;
+  --cm-diag-base: 86, 194, 142;
+  --cm-err-base: 240, 114, 75;
   --chart-grid: rgba(240, 236, 226, 0.10);
   --chart-axis: rgba(240, 236, 226, 0.34);
 
-  /* Dark-readable 10-class earth-toned palette (>= 3:1 graphics contrast on #16231C) */
-  --cls-0: #D4A95A;          /* AnnualCrop */
-  --cls-1: #5AA37E;          /* Forest */
-  --cls-2: #8FB37B;          /* HerbaceousVegetation */
-  --cls-3: #9A9FA3;          /* Highway */
-  --cls-4: #B094AC;          /* Industrial */
-  --cls-5: #AFB968;          /* Pasture */
-  --cls-6: #D6885E;          /* PermanentCrop */
-  --cls-7: #CC7872;          /* Residential */
-  --cls-8: #5EA6B8;          /* River */
-  --cls-9: #5489AB;          /* SeaLake */
+  /* Dark-readable vivid 10-class earth-tone palette */
+  --cls-0: #F0B243;          /* AnnualCrop */
+  --cls-0-soft: rgba(240, 178, 67, 0.16);
+  --cls-1: #47C485;          /* Forest */
+  --cls-1-soft: rgba(71, 196, 133, 0.16);
+  --cls-2: #88CF5F;          /* HerbaceousVegetation */
+  --cls-2-soft: rgba(136, 207, 95, 0.16);
+  --cls-3: #98A6B5;          /* Highway */
+  --cls-3-soft: rgba(152, 166, 181, 0.16);
+  --cls-4: #BC8FD9;          /* Industrial */
+  --cls-4-soft: rgba(188, 143, 217, 0.16);
+  --cls-5: #C4DE52;          /* Pasture */
+  --cls-5-soft: rgba(196, 222, 82, 0.16);
+  --cls-6: #F08354;          /* PermanentCrop */
+  --cls-6-soft: rgba(240, 131, 84, 0.16);
+  --cls-7: #EB6C84;          /* Residential */
+  --cls-7-soft: rgba(235, 108, 132, 0.16);
+  --cls-8: #46BDD6;          /* River */
+  --cls-8-soft: rgba(70, 189, 214, 0.16);
+  --cls-9: #5E9AE8;          /* SeaLake */
+  --cls-9-soft: rgba(94, 154, 232, 0.16);
+
+  --shadow-card: 0 2px 10px rgba(0, 0, 0, 0.28);
 }

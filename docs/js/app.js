@@ -110,7 +110,7 @@ function applyTheme(nextTheme) {
   document.documentElement.setAttribute('data-theme', theme);
   const themeMeta = document.querySelector('meta[name="theme-color"]');
   if (themeMeta) {
-    themeMeta.setAttribute('content', theme === 'dark' ? '#101A15' : '#F3F0E8');
+    themeMeta.setAttribute('content', theme === 'dark' ? '#101915' : '#F4F0E6');
   }
   // Standard mental model: in Light mode show Moon (switch to dark); in Dark mode show Sun (switch to light)
   const sunIcon = document.getElementById('theme-icon-sun');
@@ -210,7 +210,7 @@ function renderHeroSatGrid() {
     const confInt = Math.round(s.confidence * 100);
     const alt = t(lang, 'tile_alt', { true: clsLbl, pred: predLbl, conf: confStr });
     return `
-      <button type="button" class="hero-sat-tile${s.is_correct ? '' : ' is-wrong'}" data-hero-sample="${escHtml(s.image_id)}" aria-label="${escHtml(t(lang, 'hero_tile_aria', { cls: clsLbl, conf: confInt }))}">
+      <button type="button" class="hero-sat-tile${s.is_correct ? '' : ' is-wrong'}" style="--tile-cls:var(--cls-${s.true_idx});" data-hero-sample="${escHtml(s.image_id)}" aria-label="${escHtml(t(lang, 'hero_tile_aria', { cls: clsLbl, conf: confInt }))}">
         <img src="${escHtml(s.orig_url)}" alt="${escHtml(alt)}" width="64" height="64" loading="eager" />
       </button>`;
   }).join('');
@@ -222,12 +222,12 @@ function renderHeroSatGrid() {
     const confStr = fmtNum(s.confidence * 100, 1);
     captionEl.classList.toggle('is-error', !s.is_correct);
     captionEl.classList.toggle('is-ok', Boolean(s.is_correct));
-    captionEl.textContent = t(lang, 'mosaic_caption_tile', {
+    captionEl.innerHTML = `<span class="cls-dot" style="background:var(--cls-${s.true_idx});" aria-hidden="true"></span><span>${escHtml(t(lang, 'mosaic_caption_tile', {
       id: s.image_id,
       true: clsLbl,
       pred: predLbl,
       conf: confStr,
-    });
+    }))}</span>`;
   };
 
   grid.querySelectorAll('[data-hero-sample]').forEach((btn) => {
@@ -324,6 +324,35 @@ function renderSectionIntros() {
   if (cmWhat) cmWhat.textContent = t(lang, 'cm_what', { n: fmtInt(testN) });
 }
 
+function renderAtlasClassStrip() {
+  const listEl = document.getElementById('atlas-chip-list');
+  if (!listEl || !state.summary) return;
+  const cnn = state.summary.models.find((m) => m.key === 'resnet18_calibrated') || state.summary.models[0];
+  const labels = state.summary.dataset.class_labels;
+  listEl.innerHTML = cnn.per_class.map((d, idx) => {
+    const cIdx = d.class_idx !== undefined ? d.class_idx : idx;
+    const lbl = classLabel(labels, d.class_name, lang);
+    return `
+      <button type="button" class="atlas-chip" style="--cls-color:var(--cls-${cIdx});--cls-bg:var(--cls-${cIdx}-soft);" data-atlas-cls="${escHtml(d.class_name)}">
+        <span class="cls-dot" style="background:var(--cls-${cIdx});" aria-hidden="true"></span>
+        <span class="atlas-chip-label">${escHtml(lbl)}</span>
+        <span class="atlas-chip-count">n=${fmtInt(d.support)}</span>
+      </button>`;
+  }).join('');
+
+  listEl.querySelectorAll('[data-atlas-cls]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const clsName = btn.dataset.atlasCls;
+      setActiveTab('samples', { subView: 'gallery', updateHash: false });
+      if (galleryCtrl && typeof galleryCtrl.filterByClass === 'function') {
+        galleryCtrl.filterByClass(clsName);
+      }
+      replaceHashQuietly('#gallery');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  });
+}
+
 function renderOverview() {
   const { summary, calConf, samples } = state;
   const ds = summary.dataset;
@@ -344,6 +373,7 @@ function renderOverview() {
   }
 
   renderHeroSatGrid();
+  renderAtlasClassStrip();
   renderVerdictBlock();
   renderSectionIntros();
 

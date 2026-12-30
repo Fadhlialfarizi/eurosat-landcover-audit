@@ -97,7 +97,7 @@ export function createGalleryController({ samplesData, onTileChange, getLang }) 
 
     inspBodyEl.innerHTML = `
       <div class="panel-head" style="margin-bottom:10px;">
-        <h3 style="font-size:0.95rem;">${escHtml(tLbl)}</h3>
+        <h3 style="font-size:0.95rem;display:inline-flex;align-items:center;gap:7px;"><span class="cls-dot" style="background:var(--cls-${sample.true_idx});" aria-hidden="true"></span><span>${escHtml(tLbl)}</span></h3>
         <span style="font-size:0.76rem;color:var(--ink-muted);display:inline-flex;align-items:center;gap:6px;">${statusBadge}</span>
       </div>
       ${stageHtml}
@@ -113,11 +113,11 @@ export function createGalleryController({ samplesData, onTileChange, getLang }) 
       <div class="inspector-meta-grid">
         <div>
           <span class="meta-k">${escHtml(t(lang, 'cm_true'))}</span>
-          <span class="meta-v" style="color:var(--verify);">${escHtml(tLbl)}</span>
+          <span class="meta-v" style="display:inline-flex;align-items:center;gap:6px;color:var(--ink);"><span class="cls-dot" style="background:var(--cls-${sample.true_idx});" aria-hidden="true"></span>${escHtml(tLbl)}</span>
         </div>
         <div>
           <span class="meta-k">${escHtml(t(lang, 'cm_pred'))}</span>
-          <span class="meta-v" style="color:${sample.is_correct ? 'var(--verify)' : 'var(--signal)'};">${escHtml(pLbl)} (${confPct}%)</span>
+          <span class="meta-v" style="display:inline-flex;align-items:center;gap:6px;color:${sample.is_correct ? 'var(--verify)' : 'var(--signal)'};"><span class="cls-dot" style="background:var(--cls-${sample.pred_idx});" aria-hidden="true"></span>${escHtml(pLbl)} (${confPct}%)</span>
         </div>
       </div>
       <div style="margin-bottom:12px;">
@@ -142,7 +142,7 @@ export function createGalleryController({ samplesData, onTileChange, getLang }) 
           return `
             <div class="prob-row ${isTrue ? 'is-true' : ''} ${isPred ? 'is-pred' : ''}">
               <span class="prob-name" title="${escHtml(classLabel(samplesData.class_labels, item.name, lang))}">${inSet ? '● ' : ''}${escHtml(classLabel(samplesData.class_labels, item.name, lang))}</span>
-              <span class="prob-track"><span class="prob-fill" style="display:block;width:${pct.toFixed(2)}%;"></span></span>
+              <span class="prob-track"><span class="prob-fill" style="display:block;width:${pct.toFixed(2)}%;background:var(--cls-${item.idx});"></span></span>
               <span class="prob-val tabular">${(item.p * 100).toFixed(1)}%</span>
             </div>`;
         }).join('')}
@@ -231,7 +231,7 @@ export function createGalleryController({ samplesData, onTileChange, getLang }) 
         : '';
 
       return `
-        <button type="button" class="sample-card ${sel ? 'is-selected' : ''} ${s.is_correct ? '' : 'is-wrong'}" data-sid="${escHtml(s.image_id)}" aria-pressed="${sel}">
+        <button type="button" class="sample-card ${sel ? 'is-selected' : ''} ${s.is_correct ? '' : 'is-wrong'}" style="--tile-cls:var(--cls-${s.true_idx});" data-sid="${escHtml(s.image_id)}" aria-pressed="${sel}">
           <img src="${escHtml(s.orig_url)}" alt="${escHtml(alt)}" loading="lazy" />
           <div class="sample-card-meta">
             <div class="sample-card-title"><span class="status-dot ${dotCls}" aria-hidden="true"></span><span>${escHtml(tLbl)}</span></div>
@@ -302,5 +302,22 @@ export function createGalleryController({ samplesData, onTileChange, getLang }) 
     if (!silent && typeof onTileChange === 'function' && id) onTileChange(id);
   }
 
-  return { render, selectSampleById, getSelectedId: () => selectedId };
+  function filterByClass(className) {
+    statusFilter = 'all';
+    classFilter = className || 'all';
+    query = '';
+    if (searchInput) searchInput.value = '';
+    if (statusGroup) {
+      statusGroup.querySelectorAll('[data-status]').forEach((b) => {
+        const active = b.dataset.status === 'all';
+        b.classList.toggle('is-active', active);
+        b.setAttribute('aria-pressed', String(active));
+      });
+    }
+    if (classSelect) classSelect.value = classFilter;
+    selectedId = null;
+    render();
+  }
+
+  return { render, selectSampleById, filterByClass, getSelectedId: () => selectedId };
 }

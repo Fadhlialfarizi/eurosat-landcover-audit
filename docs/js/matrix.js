@@ -122,11 +122,11 @@ export function createConfusionMatrixController({
       <div class="inspector-meta-grid" style="border-top:none;padding-top:0;">
         <div>
           <span class="meta-k">${escHtml(t(lang, 'cm_true'))}</span>
-          <span class="meta-v" style="color:var(--verify);">${escHtml(tLbl)}</span>
+          <span class="meta-v" style="display:inline-flex;align-items:center;gap:6px;color:var(--ink);"><span class="cls-dot" style="background:var(--cls-${tIdx});" aria-hidden="true"></span>${escHtml(tLbl)}</span>
         </div>
         <div>
           <span class="meta-k">${escHtml(t(lang, 'cm_pred'))}</span>
-          <span class="meta-v" style="color:${isDiag ? 'var(--verify)' : 'var(--signal)'};">${escHtml(pLbl)}</span>
+          <span class="meta-v" style="display:inline-flex;align-items:center;gap:6px;color:${isDiag ? 'var(--verify)' : 'var(--signal)'};"><span class="cls-dot" style="background:var(--cls-${pIdx});" aria-hidden="true"></span>${escHtml(pLbl)}</span>
         </div>
         <div>
           <span class="meta-k">${escHtml(t(lang, 'cm_count'))}</span>
@@ -209,7 +209,7 @@ export function createConfusionMatrixController({
       const active = selectedCell && selectedCell.tIdx === pair.true_idx && selectedCell.pIdx === pair.pred_idx;
       const tLbl = classLabel(cmData.class_labels, pair.true_class, lang);
       const pLbl = classLabel(cmData.class_labels, pair.pred_class, lang);
-      return `<button type="button" class="chip-btn ${active ? 'is-active' : ''}" aria-pressed="${active}" data-t="${pair.true_idx}" data-p="${pair.pred_idx}">${escHtml(tLbl)} → ${escHtml(pLbl)} (${pair.count})</button>`;
+      return `<button type="button" class="chip-btn ${active ? 'is-active' : ''}" aria-pressed="${active}" data-t="${pair.true_idx}" data-p="${pair.pred_idx}"><span class="cls-dot" style="background:var(--cls-${pair.true_idx});" aria-hidden="true"></span><span>${escHtml(tLbl)}</span><span aria-hidden="true">→</span><span class="cls-dot" style="background:var(--cls-${pair.pred_idx});" aria-hidden="true"></span><span>${escHtml(pLbl)}</span><span class="mono" style="opacity:0.8;">(${pair.count})</span></button>`;
     }).join('');
 
     pairsEl.querySelectorAll('[data-t]').forEach((btn) => {
@@ -230,15 +230,15 @@ export function createConfusionMatrixController({
 
     const parts = [];
     parts.push(`<div class="cm-corner">${escHtml(t(lang, 'cm_corner'))}</div>`);
-    cmData.classes.forEach((c) => {
+    cmData.classes.forEach((c, ci) => {
       const lbl = classLabel(cmData.class_labels, c, lang);
-      parts.push(`<div class="cm-col-head" title="${escHtml(lbl)}"><span class="cm-col-head-label">${escHtml(lbl)}</span></div>`);
+      parts.push(`<div class="cm-col-head" title="${escHtml(lbl)}"><span class="cm-col-head-label"><span class="cls-dot" style="background:var(--cls-${ci});width:7px;height:7px;border-radius:2px;" aria-hidden="true"></span><span>${escHtml(lbl)}</span></span></div>`);
     });
 
     model.matrix.forEach((row, ti) => {
       const rLbl = classLabel(cmData.class_labels, cmData.classes[ti], lang);
       // FULL class names, zero truncation
-      parts.push(`<div class="cm-row-head" title="${escHtml(rLbl)}">${escHtml(rLbl)}</div>`);
+      parts.push(`<div class="cm-row-head" title="${escHtml(rLbl)}"><span>${escHtml(rLbl)}</span><span class="cls-dot" style="background:var(--cls-${ti});width:8px;height:8px;border-radius:2px;" aria-hidden="true"></span></div>`);
       row.forEach((val, pi) => {
         const isDiag = ti === pi;
         const isSel = selectedCell && selectedCell.tIdx === ti && selectedCell.pIdx === pi;

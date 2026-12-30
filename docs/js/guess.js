@@ -105,7 +105,7 @@ export function createGuessGameController({
         ? `Potongan foto satelit 64×64 untuk ditebak (${t(lang, 'guess_round', { i: idx + 1, n: deck.length })})`
         : `Mystery 64×64 satellite patch to guess (${t(lang, 'guess_round', { i: idx + 1, n: deck.length })})`);
 
-    const choicesHtml = samplesData.classes.map((clsName) => {
+    const choicesHtml = samplesData.classes.map((clsName, clsIdx) => {
       const lbl = classLabel(samplesData.class_labels, clsName, lang);
       let cls = 'guess-choice-btn';
       if (revealed) {
@@ -113,7 +113,7 @@ export function createGuessGameController({
         else if (clsName === userChoice && !userRight) cls += ' is-wrong';
       }
       const ariaPressed = revealed && clsName === userChoice ? 'true' : 'false';
-      return `<button type="button" class="${cls}" data-guess-cls="${escHtml(clsName)}" aria-pressed="${ariaPressed}" ${revealed ? 'disabled' : ''}>${escHtml(lbl)}</button>`;
+      return `<button type="button" class="${cls}" style="--cls-color:var(--cls-${clsIdx});--cls-bg:var(--cls-${clsIdx}-soft);" data-guess-cls="${escHtml(clsName)}" aria-pressed="${ariaPressed}" ${revealed ? 'disabled' : ''}><span class="cls-dot" style="background:var(--cls-${clsIdx});" aria-hidden="true"></span><span>${escHtml(lbl)}</span></button>`;
     }).join('');
 
     const feedbackHtml = revealed

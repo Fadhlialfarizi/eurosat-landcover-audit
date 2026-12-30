@@ -2,6 +2,14 @@
 
 All notable changes to the **EuroSAT Satellite Land-Cover Audit** web application are documented here.
 
+## Phase C — "Atlas Berwarna" Visual Overhaul (`?v=6`)
+
+- **Dynamic Editorial Typography:** Upgraded from `Newsreader` / `IBM Plex Sans` / `IBM Plex Mono` to expressive variable **`Fraunces`** (`opsz, SOFT=50, WONK=1` on display headings, brand, and verdict numerals), **`Plus Jakarta Sans`** (UI, buttons, tabs, body copy), and **`JetBrains Mono`** (strictly for numbers, IDs, coordinates, and figure captions).
+- **Vivid 10-Class CVD-Safe Cartographic Palette:** Elevated `--cls-0`..`--cls-9` (plus `--cls-0-soft`..`--cls-9-soft`) in both Light (`#F4F0E6` paper) and Dark (`#101915` forest ink) modes so every EuroSAT land-cover class has a rich, unmistakable, color-coded identity.
+- **Interactive 10-Class Color Key Strip (`#atlas-class-strip`):** Added a clickable 10-class legend strip inside **Overview** displaying each class's color swatch and exact test support count (`n`) from JSON; clicking any chip jumps straight into **Samples** filtered to that class.
+- **Consistent Cross-View Class Coding:** Applied the exact same `--cls-{idx}` color language across the **Hero 8×5 mosaic** (`3px` bottom indicator bars + live caption swatch), **Per-Class chart** (rounded swatch rects + `rx="3"` F1 bars), **Confusion Matrix** (top mix-up chips, row/column headers, Selected Pair), **Samples Gallery & Grad-CAM Inspector** (left card borders, inspector badges, probability bars), **Guess First mini-game** (color-coded choice buttons), and **Weather 3 small multiples** (`var(--cls-8)` fog, `var(--cls-4)` darkness, `var(--signal-mark)` noise).
+- **Tidy Tactile Shapes:** Introduced cohesive radius tokens (`--radius-tile: 4px`, `--radius-sm: 6px`, `--radius-md: 10px`), subtle matte card elevation (`--shadow-card`), framed 3-card Verdict strip with colored top accent bars, and bumped cache-busting query params to `?v=6`.
+
 ## Phase B.2 — Focused 5-Tab Observatory Re-Architecture
 
 - **Eliminated 6,000px Vertical Scroll Wall:** Re-architected the Survey Plate into **5 focused workspaces** (`Overview`, `Errors`, `Samples`, `Trust & Weather`, `Limits`) with WAI-ARIA tabs (`role="tablist"`, `ArrowLeft`/`ArrowRight`/`Home`/`End` keyboard nav), a slim underline active tab indicator, and a scrollable row-2 tab rail on mobile (`<= 860px`).
