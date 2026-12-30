@@ -83,25 +83,13 @@ input {
    Slim Sticky Paper Topbar + Scroll Progress Hairline
    (Solid paper background, ZERO backdrop-filter / glassmorphism)
    ========================================================= */
+/* Slim topbar with 5 workspace tabs (mobile renders clean scrollable tab rail on row 2) */
 .topbar {
   position: sticky;
   top: 0;
   z-index: 60;
-  height: var(--nav-h);
   background: var(--paper);
   border-bottom: 1px solid var(--border);
-}
-
-.scroll-progress {
-  position: absolute;
-  left: 0;
-  bottom: -1px;
-  height: 2px;
-  width: 0%;
-  background: var(--signal-mark);
-  pointer-events: none;
-  z-index: 61;
-  transition: width 60ms linear;
 }
 
 html.is-embed-hidden *,
@@ -113,7 +101,7 @@ html.is-embed-hidden *::after {
 
 .topbar-inner {
   max-width: var(--max-w);
-  height: 100%;
+  min-height: var(--nav-h);
   margin: 0 auto;
   padding: 0 clamp(16px, 3vw, 32px);
   display: flex;
@@ -152,8 +140,8 @@ html.is-embed-hidden *::after {
 .topnav {
   display: flex;
   align-items: stretch;
-  gap: 20px;
-  height: 100%;
+  gap: 22px;
+  height: var(--nav-h);
   margin-left: auto;
   overflow-x: auto;
   scrollbar-width: none;
@@ -168,11 +156,14 @@ html.is-embed-hidden *::after {
   align-items: center;
   height: 100%;
   padding: 0 2px;
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  cursor: pointer;
   font-family: var(--font-sans);
-  font-size: 0.82rem;
+  font-size: 0.84rem;
   font-weight: 500;
   color: var(--ink-muted);
-  border-bottom: 2px solid transparent;
   white-space: nowrap;
   transition: color 140ms ease, border-color 140ms ease;
 }
@@ -242,17 +233,27 @@ html.is-embedded .page-main {
   padding-bottom: var(--space-8);
 }
 
-.section {
-  padding: clamp(56px, 8vw, 112px) 0;
-  border-bottom: 1px solid var(--border);
-  scroll-margin-top: calc(var(--nav-h) + 8px);
+/* Workspace tab panels — focused single-screen rhythm */
+.workspace-panel {
+  padding: clamp(28px, 4vw, 48px) 0 clamp(40px, 5vw, 64px);
+  animation: panelFade 170ms ease-out;
 }
-.section:last-of-type {
-  border-bottom: none;
+.workspace-panel[hidden] {
+  display: none !important;
+}
+@keyframes panelFade {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
-html.is-embedded .section {
-  padding: clamp(36px, 5vw, 64px) 0;
+html.is-embedded .workspace-panel {
+  padding: 20px 0 32px;
 }
 
 .section-head {
@@ -260,8 +261,8 @@ html.is-embedded .section {
   flex-wrap: wrap;
   align-items: flex-end;
   justify-content: space-between;
-  gap: var(--space-4) var(--space-6);
-  margin-bottom: var(--space-8);
+  gap: var(--space-3) var(--space-6);
+  margin-bottom: var(--space-5);
   padding-bottom: var(--space-4);
   border-bottom: 1px solid var(--border);
 }
@@ -358,24 +359,44 @@ h3 {
   color: var(--ink-faint);
 }
 
-/* Mobile rules */
+/* Mobile rules — keep crisp scrollable tab rail directly below brand row */
 @media (max-width: 860px) {
-  .topnav {
-    display: none;
+  .topbar-inner {
+    flex-wrap: wrap;
+    padding-top: 8px;
+    padding-bottom: 0;
+    gap: 6px 12px;
+    min-height: 0;
   }
   .topbar-actions {
     margin-left: auto;
     padding-left: 0;
     border-left: none;
+    order: 2;
+  }
+  .brand {
+    order: 1;
+  }
+  .topnav {
+    order: 3;
+    width: calc(100% + 28px);
+    margin: 2px -14px 0;
+    padding: 0 14px;
+    height: 38px;
+    gap: 18px;
+    border-top: 1px solid var(--border);
+  }
+  .nav-link {
+    font-size: 0.8rem;
   }
 }
 
 @media (max-width: 480px) {
-  .section {
-    padding: 44px 0;
+  .workspace-panel {
+    padding: 20px 0 36px;
   }
   .section-head {
-    margin-bottom: var(--space-6);
+    margin-bottom: var(--space-4);
   }
   .page-main {
     padding-left: 14px;
@@ -386,7 +407,8 @@ h3 {
     padding-right: 14px;
   }
   .topbar-inner {
-    padding: 0 14px;
+    padding-left: 14px;
+    padding-right: 14px;
   }
 }
 

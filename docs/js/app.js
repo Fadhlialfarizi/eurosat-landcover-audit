@@ -112,10 +112,11 @@ function applyTheme(nextTheme) {
   if (themeMeta) {
     themeMeta.setAttribute('content', theme === 'dark' ? '#101A15' : '#F3F0E8');
   }
+  // Standard mental model: in Light mode show Moon (switch to dark); in Dark mode show Sun (switch to light)
   const sunIcon = document.getElementById('theme-icon-sun');
   const moonIcon = document.getElementById('theme-icon-moon');
-  if (sunIcon) sunIcon.toggleAttribute('hidden', theme === 'dark');
-  if (moonIcon) moonIcon.toggleAttribute('hidden', theme !== 'dark');
+  if (sunIcon) sunIcon.toggleAttribute('hidden', theme !== 'dark');
+  if (moonIcon) moonIcon.toggleAttribute('hidden', theme === 'dark');
 
   const btn = document.getElementById('theme-toggle');
   if (btn) {
@@ -234,9 +235,11 @@ function renderHeroSatGrid() {
     btn.addEventListener('mouseenter', () => showTileCaption(sample));
     btn.addEventListener('focus', () => showTileCaption(sample));
     btn.addEventListener('click', () => {
-      if (galleryCtrl) galleryCtrl.selectSampleById(btn.dataset.heroSample);
-      const gal = document.getElementById('gallery');
-      if (gal) gal.scrollIntoView({ behavior: 'smooth' });
+      const sid = btn.dataset.heroSample;
+      setActiveTab('samples', { subView: 'gallery', updateHash: false });
+      if (galleryCtrl) galleryCtrl.selectSampleById(sid);
+      replaceHashQuietly(`#gallery?tile=${encodeURIComponent(sid)}`);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     });
   });
 
@@ -266,8 +269,9 @@ function renderVerdictBlock() {
   const noiseS4 = stress.corruptions.gaussian_noise[4].accuracy;
   const worstS4 = Math.min(fogS4, darkS4, noiseS4);
 
-  verdictGrid.innerHTML = `
+  const verdictNumEls = verdictGrid.innerHTML = `
     <article class="verdict-card is-verify">
+      <div class="verdict-tag">${escHtml(t(lang, 'verdict_clean_tag'))}</div>
       <div class="verdict-num tabular">${escHtml(fmtPct(cnn.test_accuracy, 2))}</div>
       <h3>${escHtml(t(lang, 'verdict_1_title'))}</h3>
       <p>${escHtml(t(lang, 'verdict_1_body', {
@@ -279,16 +283,19 @@ function renderVerdictBlock() {
       }))}</p>
     </article>
     <article class="verdict-card is-verify">
+      <div class="verdict-tag">${escHtml(t(lang, 'kpi_ece'))} ${termHelpBtn('ece', lang)}</div>
       <div class="verdict-num tabular">${escHtml(fmtPct(hl.ece_after, 2))}</div>
-      <h3>${escHtml(t(lang, 'verdict_2_title'))} ${termHelpBtn('ece', lang)}</h3>
+      <h3>${escHtml(t(lang, 'verdict_2_title'))}</h3>
       <p>${escHtml(t(lang, 'verdict_2_body', {
         ece: fmtPct(hl.ece_after),
         raw: fmtPct(hl.ece_before),
         cov: fmtPct(hl.conformal_05_coverage),
         unsure: fmtInt(unsureCount),
       }))}</p>
+      <div class="verdict-sub">${escHtml(t(lang, 'kpi_conf'))}: ${fmtPct(hl.conformal_05_coverage)} · ${termHelpBtn('safety_net', lang)} ${termHelpBtn('unsure', lang)} · 90%: ${fmtPct(hl.conformal_10_coverage, 1)}</div>
     </article>
     <article class="verdict-card is-signal">
+      <div class="verdict-tag">${escHtml(t(lang, 'verdict_fog_tag'))}</div>
       <div class="verdict-num tabular">${escHtml(fmtPct(worstS4, 1))}</div>
       <h3>${escHtml(t(lang, 'verdict_3_title'))}</h3>
       <p>${escHtml(t(lang, 'verdict_3_body', {
@@ -302,6 +309,11 @@ function renderVerdictBlock() {
       }))}</p>
     </article>
   `;
+  const ctaErrorsBtn = document.getElementById('cta-errors');
+  if (ctaErrorsBtn) {
+    ctaErrorsBtn.textContent = t(lang, 'cta_errors', { err: fmtInt(mistakes) });
+  }
+  void verdictNumEls;
 }
 
 function renderSectionIntros() {
@@ -729,6 +741,106 @@ function renderAll() {
   renderMethodology();
 }
 
+// 5-Tab Workspace & Sub-view State Machine
+let activeTab = 'overview';
+let samplesSubView = 'gallery'; // 'gallery' | 'guess'
+let trustSubView = 'trust'; // 'trust' | 'weather'
+
+const TAB_DEFAULT_HASH = {
+  overview: '#overview',
+  errors: '#confusion',
+  samples: '#gallery',
+  'trust-weather': '#calibration',
+  limits: '#methodology',
+};
+
+function setSamplesSubView(sub, { updateHash = true } = {}) {
+  samplesSubView = sub === 'guess' ? 'guess' : 'gallery';
+  const galPanel = document.getElementById('samples-gallery-view');
+  const guessPanel = document.getElementById('guess-game');
+  if (galPanel) galPanel.hidden = samplesSubView !== 'gallery';
+  if (guessPanel) guessPanel.hidden = samplesSubView !== 'guess';
+
+  document.querySelectorAll('[data-samples-sub]').forEach((btn) => {
+    const isAct = btn.dataset.samplesSub === samplesSubView;
+    btn.classList.toggle('is-active', isAct);
+    btn.setAttribute('aria-selected', String(isAct));
+    btn.setAttribute('tabindex', isAct ? '0' : '-1');
+  });
+
+  if (updateHash && activeTab === 'samples') {
+    if (samplesSubView === 'guess') {
+      replaceHashQuietly('#guess-game');
+    } else if (galleryCtrl && galleryCtrl.getSelectedId()) {
+      replaceHashQuietly(`#gallery?tile=${encodeURIComponent(galleryCtrl.getSelectedId())}`);
+    } else {
+      replaceHashQuietly('#gallery');
+    }
+  }
+}
+
+function setTrustSubView(sub, { updateHash = true } = {}) {
+  trustSubView = sub === 'weather' ? 'weather' : 'trust';
+  const trustPanel = document.getElementById('trust-subview');
+  const weatherPanel = document.getElementById('stress');
+  if (trustPanel) trustPanel.hidden = trustSubView !== 'trust';
+  if (weatherPanel) weatherPanel.hidden = trustSubView !== 'weather';
+
+  document.querySelectorAll('[data-trust-sub]').forEach((btn) => {
+    const isAct = btn.dataset.trustSub === trustSubView;
+    btn.classList.toggle('is-active', isAct);
+    btn.setAttribute('aria-selected', String(isAct));
+    btn.setAttribute('tabindex', isAct ? '0' : '-1');
+  });
+
+  if (updateHash && activeTab === 'trust-weather') {
+    replaceHashQuietly(trustSubView === 'weather' ? '#stress' : '#calibration');
+  }
+}
+
+function setActiveTab(tabKey, { subView = null, updateHash = true, scrollTop = false } = {}) {
+  const valid = ['overview', 'errors', 'samples', 'trust-weather', 'limits'];
+  activeTab = valid.includes(tabKey) ? tabKey : 'overview';
+
+  document.querySelectorAll('.workspace-panel[data-panel]').forEach((sec) => {
+    const isAct = sec.dataset.panel === activeTab;
+    sec.hidden = !isAct;
+    sec.classList.toggle('is-active', isAct);
+  });
+
+  document.querySelectorAll('.topnav [data-tab]').forEach((tabBtn) => {
+    const isAct = tabBtn.dataset.tab === activeTab;
+    tabBtn.classList.toggle('is-active', isAct);
+    tabBtn.setAttribute('aria-selected', String(isAct));
+    tabBtn.setAttribute('tabindex', isAct ? '0' : '-1');
+  });
+
+  if (activeTab === 'samples' && subView) {
+    setSamplesSubView(subView, { updateHash: false });
+  } else if (activeTab === 'trust-weather' && subView) {
+    setTrustSubView(subView, { updateHash: false });
+  }
+
+  if (updateHash) {
+    if (activeTab === 'errors' && cmCtrl && cmCtrl.getSelectedPair()) {
+      const p = cmCtrl.getSelectedPair();
+      replaceHashQuietly(`#confusion?pair=${encodeURIComponent(p.trueClass)}:${encodeURIComponent(p.predClass)}`);
+    } else if (activeTab === 'samples' && samplesSubView === 'guess') {
+      replaceHashQuietly('#guess-game');
+    } else if (activeTab === 'samples' && galleryCtrl && galleryCtrl.getSelectedId()) {
+      replaceHashQuietly(`#gallery?tile=${encodeURIComponent(galleryCtrl.getSelectedId())}`);
+    } else if (activeTab === 'trust-weather' && trustSubView === 'weather') {
+      replaceHashQuietly('#stress');
+    } else {
+      replaceHashQuietly(TAB_DEFAULT_HASH[activeTab] || '#overview');
+    }
+  }
+
+  if (scrollTop) {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+}
+
 // A6 Deep Linking helpers
 function replaceHashQuietly(hash) {
   try {
@@ -740,24 +852,32 @@ function replaceHashQuietly(hash) {
 
 function applyHashDeepLink({ scroll = true } = {}) {
   const raw = window.location.hash || '';
-  if (!raw || raw === '#') return;
+  if (!raw || raw === '#') {
+    setActiveTab('overview', { updateHash: false });
+    return;
+  }
   const [secPart, queryPart = ''] = raw.slice(1).split('?');
   const params = new URLSearchParams(queryPart);
 
   if (secPart === 'confusion') {
+    setActiveTab('errors', { updateHash: false });
     const pair = params.get('pair');
     if (pair && cmCtrl) {
       const [trueCls, predCls] = pair.split(':');
       if (trueCls && predCls) cmCtrl.selectPair(decodeURIComponent(trueCls), decodeURIComponent(predCls));
     }
-    if (scroll) {
-      const el = document.getElementById('confusion');
-      if (el) el.scrollIntoView({ behavior: 'smooth' });
-    }
+    if (scroll) window.scrollTo({ top: 0, behavior: 'smooth' });
+    return;
+  }
+
+  if (secPart === 'guess-game') {
+    setActiveTab('samples', { subView: 'guess', updateHash: false });
+    if (scroll) window.scrollTo({ top: 0, behavior: 'smooth' });
     return;
   }
 
   if (secPart === 'gallery') {
+    setActiveTab('samples', { subView: 'gallery', updateHash: false });
     const tile = params.get('tile');
     if (tile && galleryCtrl && state.samples) {
       const decoded = decodeURIComponent(tile);
@@ -765,16 +885,39 @@ function applyHashDeepLink({ scroll = true } = {}) {
         galleryCtrl.selectSampleById(decoded, { silent: true });
       }
     }
-    if (scroll) {
-      const el = document.getElementById('gallery');
+    if (scroll) window.scrollTo({ top: 0, behavior: 'smooth' });
+    return;
+  }
+
+  if (secPart === 'stress') {
+    setActiveTab('trust-weather', { subView: 'weather', updateHash: false });
+    if (scroll) window.scrollTo({ top: 0, behavior: 'smooth' });
+    return;
+  }
+
+  if (secPart === 'calibration' || secPart === 'conformal-panel') {
+    setActiveTab('trust-weather', { subView: 'trust', updateHash: false });
+    if (scroll && secPart === 'conformal-panel') {
+      const el = document.getElementById('conformal-panel');
       if (el) el.scrollIntoView({ behavior: 'smooth' });
+    } else if (scroll) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
     return;
   }
 
-  if (scroll) {
-    const target = document.getElementById(secPart);
-    if (target) target.scrollIntoView({ behavior: 'smooth' });
+  if (secPart === 'methodology') {
+    setActiveTab('limits', { updateHash: false });
+    if (scroll) window.scrollTo({ top: 0, behavior: 'smooth' });
+    return;
+  }
+
+  setActiveTab('overview', { updateHash: false });
+  if (scroll && secPart === 'per-class-panel') {
+    const el = document.getElementById('per-class-panel');
+    if (el) el.scrollIntoView({ behavior: 'smooth' });
+  } else if (scroll) {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 }
 
@@ -939,60 +1082,63 @@ function bindEvents() {
     document.documentElement.classList.toggle('is-embed-hidden', !d.visible);
   });
 
-  // Active section highlight in nav + scroll progress bar (rAF-throttled)
-  const navLinks = Array.from(document.querySelectorAll('.nav-link'));
-  const sections = Array.from(document.querySelectorAll('main > section[id]'));
-  const progressEl = document.getElementById('scroll-progress');
-  if ((navLinks.length > 0 && sections.length > 0) || progressEl) {
-    const topbar = document.querySelector('.topbar');
-    let spyTicking = false;
+  // Wire 5-tab topbar with WAI-ARIA Arrow/Home/End keyboard navigation
+  const tabBtns = Array.from(document.querySelectorAll('.topnav [data-tab]'));
+  tabBtns.forEach((btn, idx) => {
+    btn.addEventListener('click', () => {
+      setActiveTab(btn.dataset.tab, { updateHash: true, scrollTop: true });
+    });
+    btn.addEventListener('keydown', (ev) => {
+      let nextIdx = idx;
+      if (ev.key === 'ArrowRight') nextIdx = (idx + 1) % tabBtns.length;
+      else if (ev.key === 'ArrowLeft') nextIdx = (idx - 1 + tabBtns.length) % tabBtns.length;
+      else if (ev.key === 'Home') nextIdx = 0;
+      else if (ev.key === 'End') nextIdx = tabBtns.length - 1;
+      else return;
+      ev.preventDefault();
+      const target = tabBtns[nextIdx];
+      target.focus();
+      setActiveTab(target.dataset.tab, { updateHash: true, scrollTop: true });
+    });
+  });
 
-    const updateActiveNav = () => {
-      spyTicking = false;
-      const docHeight = document.documentElement.scrollHeight;
-      if (progressEl) {
-        const maxScroll = Math.max(1, docHeight - window.innerHeight);
-        const pct = docHeight <= window.innerHeight
-          ? 0
-          : Math.max(0, Math.min(100, (window.scrollY / maxScroll) * 100));
-        progressEl.style.width = `${pct.toFixed(2)}%`;
-      }
+  // Wire brand + hero CTA jumps
+  document.querySelectorAll('[data-tab-jump]').forEach((el) => {
+    el.addEventListener('click', (ev) => {
+      if (el.tagName === 'A') ev.preventDefault();
+      setActiveTab(el.dataset.tabJump, {
+        subView: el.dataset.subJump || null,
+        updateHash: true,
+        scrollTop: true,
+      });
+    });
+  });
 
-      if (navLinks.length > 0 && sections.length > 0) {
-        const topbarH = topbar ? topbar.getBoundingClientRect().height : 52;
-        const anchorY = window.scrollY + topbarH + 80;
-        const docBottom = Math.ceil(window.scrollY + window.innerHeight);
+  // Wire Samples sub-view switcher (Gallery / Guess First)
+  const samplesSubBtns = Array.from(document.querySelectorAll('[data-samples-sub]'));
+  samplesSubBtns.forEach((btn, idx) => {
+    btn.addEventListener('click', () => setSamplesSubView(btn.dataset.samplesSub));
+    btn.addEventListener('keydown', (ev) => {
+      if (ev.key !== 'ArrowRight' && ev.key !== 'ArrowLeft') return;
+      ev.preventDefault();
+      const next = samplesSubBtns[(idx + 1) % samplesSubBtns.length];
+      next.focus();
+      setSamplesSubView(next.dataset.samplesSub);
+    });
+  });
 
-        let activeId = sections[0].id;
-        if (docBottom >= docHeight - 2) {
-          activeId = sections[sections.length - 1].id;
-        } else {
-          for (const sec of sections) {
-            if (sec.offsetTop <= anchorY) {
-              activeId = sec.id;
-            } else {
-              break;
-            }
-          }
-        }
-        const targetHref = `#${activeId}`;
-        navLinks.forEach((lnk) => {
-          lnk.classList.toggle('is-active', lnk.getAttribute('href') === targetHref);
-        });
-      }
-    };
-
-    const scheduleSpy = () => {
-      if (!spyTicking) {
-        spyTicking = true;
-        window.requestAnimationFrame(updateActiveNav);
-      }
-    };
-
-    window.addEventListener('scroll', scheduleSpy, { passive: true });
-    window.addEventListener('resize', scheduleSpy, { passive: true });
-    updateActiveNav();
-  }
+  // Wire Trust & Weather sub-view switcher
+  const trustSubBtns = Array.from(document.querySelectorAll('[data-trust-sub]'));
+  trustSubBtns.forEach((btn, idx) => {
+    btn.addEventListener('click', () => setTrustSubView(btn.dataset.trustSub));
+    btn.addEventListener('keydown', (ev) => {
+      if (ev.key !== 'ArrowRight' && ev.key !== 'ArrowLeft') return;
+      ev.preventDefault();
+      const next = trustSubBtns[(idx + 1) % trustSubBtns.length];
+      next.focus();
+      setTrustSubView(next.dataset.trustSub);
+    });
+  });
 }
 
 async function fetchJson(url) {
@@ -1033,22 +1179,36 @@ async function loadAuditData() {
     galleryCtrl = createGalleryController({
       samplesData: samples,
       onTileChange: (tileId) => {
-        replaceHashQuietly(`#gallery?tile=${encodeURIComponent(tileId)}`);
+        if (activeTab === 'samples' && samplesSubView === 'gallery') {
+          replaceHashQuietly(`#gallery?tile=${encodeURIComponent(tileId)}`);
+        }
       },
       getLang: () => lang,
     });
     cmCtrl = createConfusionMatrixController({
       cmData: cm,
       samplesData: samples,
-      onSelectSample: (sid) => galleryCtrl.selectSampleById(sid),
+      onSelectSample: (sid) => {
+        setActiveTab('samples', { subView: 'gallery', updateHash: false });
+        galleryCtrl.selectSampleById(sid);
+        replaceHashQuietly(`#gallery?tile=${encodeURIComponent(sid)}`);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      },
       onPairChange: (trueCls, predCls) => {
-        replaceHashQuietly(`#confusion?pair=${encodeURIComponent(trueCls)}:${encodeURIComponent(predCls)}`);
+        if (activeTab === 'errors') {
+          replaceHashQuietly(`#confusion?pair=${encodeURIComponent(trueCls)}:${encodeURIComponent(predCls)}`);
+        }
       },
       getLang: () => lang,
     });
     guessCtrl = createGuessGameController({
       samplesData: samples,
-      onInspectSample: (sid) => galleryCtrl.selectSampleById(sid),
+      onInspectSample: (sid) => {
+        setActiveTab('samples', { subView: 'gallery', updateHash: false });
+        galleryCtrl.selectSampleById(sid);
+        replaceHashQuietly(`#gallery?tile=${encodeURIComponent(sid)}`);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      },
       getLang: () => lang,
     });
 

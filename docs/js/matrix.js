@@ -85,9 +85,18 @@ export function createConfusionMatrixController({
             <span class="tabular">${escHtml(t(lang, 'cm_step_pos', { i: exampleIdx + 1, n: matches.length }))}</span>
             <button type="button" id="cm-step-next" ${exampleIdx >= matches.length - 1 ? 'disabled' : ''}>${escHtml(t(lang, 'cm_step_next'))}</button>
           </div>
-          <div style="margin-top:8px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:0.74rem;">
-            <span class="mono" style="color:var(--ink-muted);">${escHtml(activeSample.image_id)} · ${(activeSample.confidence * 100).toFixed(1)}%</span>
-            <button type="button" class="toggle-btn" id="cm-inspect-active">${escHtml(t(lang, 'guess_inspect'))}</button>
+          <div class="cm-active-preview">
+            <img src="${escHtml(activeSample.orig_url)}" alt="${escHtml(t(lang, 'tile_alt', {
+              true: classLabel(cmData.class_labels, activeSample.true_class, lang),
+              pred: classLabel(cmData.class_labels, activeSample.pred_class, lang),
+              conf: (activeSample.confidence * 100).toFixed(1),
+            }))}" width="64" height="64" />
+            <div class="cm-active-meta">
+              <span class="meta-k">${escHtml(t(lang, 'cm_active_specimen'))}</span>
+              <span class="mono" style="font-size:0.8rem;color:var(--ink);font-weight:500;">${escHtml(activeSample.image_id)}</span>
+              <span class="mono tabular" style="font-size:0.75rem;color:var(--ink-muted);">${(activeSample.confidence * 100).toFixed(1)}%</span>
+              <button type="button" class="toggle-btn" id="cm-inspect-active" style="align-self:flex-start;">${escHtml(t(lang, 'guess_inspect'))}</button>
+            </div>
           </div>
           <div class="cm-inspector-thumbs">
             ${matches.map((s, idx) => {
@@ -159,8 +168,6 @@ export function createConfusionMatrixController({
     if (inspectActiveBtn && activeSample) {
       inspectActiveBtn.addEventListener('click', () => {
         onSelectSample(activeSample.image_id);
-        const galleryEl = document.getElementById('gallery');
-        if (galleryEl) galleryEl.scrollIntoView({ behavior: 'smooth' });
       });
     }
 
@@ -168,8 +175,6 @@ export function createConfusionMatrixController({
       btn.addEventListener('click', () => {
         exampleIdx = Number(btn.dataset.stepIdx || 0);
         onSelectSample(btn.dataset.openSample);
-        const galleryEl = document.getElementById('gallery');
-        if (galleryEl) galleryEl.scrollIntoView({ behavior: 'smooth' });
       });
     });
   }

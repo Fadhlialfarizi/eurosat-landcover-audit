@@ -2145,3 +2145,340 @@ table.audit-table {
     transition: none !important;
   }
 }
+
+/* =========================================================
+   Focused 5-Tab Survey Plate Observatory Layout Overrides
+   ========================================================= */
+
+/* Hero quick action CTAs (flat architectural, zero pills) */
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.cta-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 0.84rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 130ms ease, border-color 130ms ease, color 130ms ease;
+}
+.cta-btn:hover {
+  border-color: var(--ink);
+  background: var(--surface-recessed);
+}
+.cta-btn.is-primary {
+  background: var(--control-active);
+  border-color: var(--control-active);
+  color: var(--control-active-ink);
+}
+.cta-btn.is-primary:hover {
+  opacity: 0.92;
+  background: var(--control-active);
+}
+
+/* Compact full-width horizontal context strip (replaces wasted 25% right gutter) */
+.context-bar {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 28px;
+  padding: 12px 16px;
+  margin-bottom: 20px;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: var(--ink-muted);
+}
+.context-bar p {
+  margin: 0;
+}
+.context-bar strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* Sub-view tab switcher inside Samples and Trust & Weather */
+.subview-switch {
+  display: inline-flex;
+  flex-wrap: wrap;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+}
+.subview-tab {
+  border: none;
+  border-right: 1px solid var(--border);
+  background: transparent;
+  color: var(--ink-muted);
+  padding: 7px 14px;
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 130ms ease, color 130ms ease;
+}
+.subview-tab:last-child {
+  border-right: none;
+}
+.subview-tab:hover {
+  color: var(--ink);
+  background: var(--surface-recessed);
+}
+.subview-tab.is-active {
+  background: var(--control-active);
+  color: var(--control-active-ink);
+  font-weight: 600;
+}
+
+/* Unified Verdict Strip directly under Hero (no duplicate KPI strip) */
+.verdict-block {
+  margin: 32px 0 28px;
+  padding: 20px 0 24px;
+  border-top: 1px solid var(--ink);
+  border-bottom: 1px solid var(--border-strong);
+}
+.verdict-tag {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  margin-bottom: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.verdict-num {
+  font-family: var(--font-serif);
+  font-optical-sizing: auto;
+  font-size: clamp(2.1rem, 3.6vw, 3.1rem);
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -0.028em;
+  margin-bottom: 6px;
+}
+.verdict-sub {
+  font-family: var(--font-mono);
+  font-size: 0.73rem;
+  color: var(--ink-faint);
+  margin-top: 8px;
+  line-height: 1.45;
+}
+
+/* Full-width Overview data grid */
+.overview-data-grid {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+  gap: 20px;
+}
+
+/* Full-width 7/5 Errors workbench (Matrix left, Specimen Inspector right) */
+.cm-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.42fr) minmax(320px, 0.92fr);
+  gap: 20px;
+  align-items: start;
+}
+.cm-inspector-panel {
+  position: sticky;
+  top: calc(var(--nav-h) + 16px);
+}
+.cm-active-preview {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  gap: 14px;
+  align-items: center;
+  padding: 10px;
+  margin-top: 10px;
+  border: 1px solid var(--border);
+  background: var(--paper);
+}
+.cm-active-preview img {
+  width: 112px;
+  height: 112px;
+  object-fit: cover;
+  display: block;
+  border: 1px solid var(--border-strong);
+  image-rendering: crisp-edges;
+  image-rendering: pixelated;
+}
+.cm-active-meta {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.cm-grid {
+  grid-template-columns: 158px repeat(10, minmax(36px, 1fr));
+  min-width: 550px;
+  padding-right: 34px;
+}
+
+/* Dedicated spacious Guess First arena */
+.guess-arena {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 24px;
+}
+.guess-arena .guess-tile-img {
+  width: 100%;
+  max-width: 280px;
+  height: auto;
+  aspect-ratio: 1 / 1;
+}
+
+/* 2-Tier Full-Width Weather Stress Test Lab */
+.stress-tier-top {
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.35fr);
+  gap: 20px;
+  align-items: center;
+  margin: 16px 0 22px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--border);
+}
+.stress-live-flex {
+  display: grid;
+  grid-template-columns: 116px minmax(0, 1fr);
+  gap: 14px;
+  align-items: center;
+  margin-bottom: 12px;
+}
+.stress-live-stage {
+  border: 1px solid var(--border);
+  background: var(--paper);
+  padding: 14px;
+}
+.stress-live-tile {
+  width: 116px;
+  height: 116px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  overflow: hidden;
+  padding: 3px;
+}
+.stress-live-tile-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  image-rendering: crisp-edges;
+  image-rendering: pixelated;
+}
+.stress-strip-section {
+  margin: 0;
+}
+.stress-chart-wrap {
+  width: 100%;
+  margin-top: 4px;
+}
+.stress-multiples {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.stress-multiple-panel {
+  border: 1px solid var(--border);
+  background: var(--paper);
+  padding: 10px 8px 6px;
+}
+.stress-multiple-panel.is-active {
+  border-color: var(--ink);
+  background: var(--surface);
+}
+
+/* Clean 7/5 Limits & Audit Spread */
+.limits-spread {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.95fr);
+  gap: 24px;
+  align-items: start;
+}
+.limits-left {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.audit-proto-panel {
+  padding: 22px;
+}
+
+/* Responsive Breakpoints */
+@media (max-width: 1160px) {
+  .cm-layout {
+    grid-template-columns: 1fr;
+  }
+  .cm-inspector-panel {
+    position: static;
+  }
+  .overview-data-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 960px) {
+  .stress-tier-top,
+  .limits-spread {
+    grid-template-columns: 1fr;
+  }
+  .stress-multiples {
+    grid-template-columns: 1fr;
+  }
+  .context-bar {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+}
+
+@media (max-width: 640px) {
+  .subview-switch {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .subview-tab {
+    white-space: normal;
+    text-align: center;
+    padding: 8px 10px;
+    font-size: 0.78rem;
+  }
+  .stress-live-flex {
+    grid-template-columns: 92px minmax(0, 1fr);
+    gap: 10px;
+  }
+  .stress-live-tile {
+    width: 92px;
+    height: 92px;
+  }
+  .cm-active-preview {
+    grid-template-columns: 88px minmax(0, 1fr);
+    gap: 10px;
+  }
+  .cm-active-preview img {
+    width: 88px;
+    height: 88px;
+  }
+  .guess-arena {
+    padding: 14px;
+  }
+  .hero-actions {
+    width: 100%;
+  }
+  .hero-actions .cta-btn {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+}

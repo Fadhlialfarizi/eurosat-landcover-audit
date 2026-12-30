@@ -757,12 +757,12 @@ export function renderStressChart(
   seriesMeta.forEach((s, panelIdx) => {
     const pts = stressData.corruptions[s.key] || [];
     const isActivePanel = s.key === activeCorr;
-    const panelW = 248;
-    const panelH = 216;
-    const padL = panelIdx === 0 ? 40 : 28;
-    const padR = 14;
-    const padT = 30;
-    const padB = 34;
+    const panelW = 360;
+    const panelH = 264;
+    const padL = panelIdx === 0 ? 48 : 38;
+    const padR = 18;
+    const padT = 36;
+    const padB = 40;
     const plotW = panelW - padL - padR;
     const plotH = panelH - padT - padB;
     const xOf = (sev) => padL + (sev / 4) * plotW;
@@ -780,9 +780,9 @@ export function renderStressChart(
 
     // Panel label (direct title, sans)
     svg.appendChild(el('text', {
-      x: padL, y: 15,
+      x: padL, y: 18,
       fill: isActivePanel ? 'var(--ink)' : 'var(--ink-muted)',
-      'font-size': 10.6,
+      'font-size': 13,
       'font-weight': isActivePanel ? 700 : 600,
     }, s.label));
 
@@ -793,10 +793,10 @@ export function renderStressChart(
         ? `${fmtDec(sevPt[metricKey] * 100, 1, lang)}%`
         : fmtDec(sevPt[metricKey], 2, lang);
       svg.appendChild(el('text', {
-        x: panelW - padR, y: 15,
+        x: panelW - padR, y: 18,
         'text-anchor': 'end',
         fill: isActivePanel ? s.color : 'var(--ink-faint)',
-        'font-size': 9.4,
+        'font-size': 11.4,
         'font-family': 'var(--font-mono)',
         'font-weight': isActivePanel ? 600 : 400,
       }, `${sevPt.severity === 0 ? 'S0' : `S${sevPt.severity}`}: ${readoutVal}`));
@@ -814,11 +814,11 @@ export function renderStressChart(
       }));
       const txt = isPct ? `${Math.round(val * 100)}%` : fmtDec(val, 1, lang);
       svg.appendChild(el('text', {
-        x: padL - 5, y: y + 3,
+        x: padL - 7, y: y + 3.5,
         'text-anchor': 'end',
         fill: 'var(--ink-faint)',
-        'font-size': panelIdx === 0 ? 8.8 : 7.6,
-        opacity: panelIdx === 0 ? '1' : '0.62',
+        'font-size': panelIdx === 0 ? 10.6 : 9.6,
+        opacity: panelIdx === 0 ? '1' : '0.68',
         'font-family': 'var(--font-mono)',
       }, txt));
     });
@@ -832,11 +832,11 @@ export function renderStressChart(
         'stroke-width': 1,
       }));
       svg.appendChild(el('text', {
-        x, y: panelH - padB + 13,
+        x, y: panelH - padB + 17,
         'text-anchor': 'middle',
         fill: sv === activeSeverity ? 'var(--ink)' : 'var(--ink-faint)',
         'font-weight': sv === activeSeverity ? 700 : 400,
-        'font-size': 8.9,
+        'font-size': 10.8,
         'font-family': 'var(--font-mono)',
       }, sv === 0 ? 'S0' : `S${sv}`));
     }
@@ -847,19 +847,19 @@ export function renderStressChart(
       svg.appendChild(el('line', {
         x1: padL, x2: panelW - padR, y1: by, y2: by,
         stroke: 'var(--ink-muted)',
-        'stroke-width': 1,
+        'stroke-width': 1.1,
         'stroke-dasharray': '2 3',
         opacity: '0.72',
       }));
       const baseVal = isPct
         ? `${fmtDec(cleanBaseline * 100, 1, lang)}%`
         : fmtDec(cleanBaseline, 2, lang);
-      const baseLabelY = by - 4 >= padT - 1 ? by - 4 : by + 10;
+      const baseLabelY = by - 5 >= padT - 1 ? by - 5 : by + 13;
       svg.appendChild(el('text', {
         x: panelW - padR, y: baseLabelY,
         'text-anchor': 'end',
         fill: 'var(--ink-muted)',
-        'font-size': 7.8,
+        'font-size': 9.8,
         'font-family': 'var(--font-mono)',
       }, t(lang, 'stress_baseline_ref', { val: baseVal })));
     }
@@ -922,12 +922,12 @@ export function renderStressChart(
           x: tx, y: ty,
           'text-anchor': placeRight ? 'start' : 'end',
           fill: 'var(--signal)',
-          'font-size': 7.9,
+          'font-size': 10.4,
           'font-family': 'var(--font-mono)',
           'font-weight': 600,
           'paint-order': 'stroke fill',
-          stroke: 'var(--paper)',
-          'stroke-width': 3.2,
+          stroke: isActivePanel ? 'var(--surface)' : 'var(--paper)',
+          'stroke-width': 3.6,
           'stroke-linejoin': 'round',
         }, noteText));
       }

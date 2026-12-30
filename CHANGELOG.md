@@ -2,6 +2,14 @@
 
 All notable changes to the **EuroSAT Satellite Land-Cover Audit** web application are documented here.
 
+## Phase B.2 — Focused 5-Tab Observatory Re-Architecture
+
+- **Eliminated 6,000px Vertical Scroll Wall:** Re-architected the Survey Plate into **5 focused workspaces** (`Overview`, `Errors`, `Samples`, `Trust & Weather`, `Limits`) with WAI-ARIA tabs (`role="tablist"`, `ArrowLeft`/`ArrowRight`/`Home`/`End` keyboard nav), a slim underline active tab indicator, and a scrollable row-2 tab rail on mobile (`<= 860px`).
+- **Removed Duplication & Empty Gutters:** Eliminated the redundant `#kpi-strip` duplicating the Verdict numbers, removed the redundant `#scroll-progress` bar, and replaced the wasted 25% empty right marginalia gutter with compact full-width horizontal context bars so charts breathe at full width.
+- **Sub-View Workspaces:** Added clean 2-mode sub-switchers inside **Samples** (`Audit Gallery & Grad-CAM` vs. dedicated centered `Guess First: You vs. AI` arena) and **Trust & Weather** (`Confidence & Safety Net` vs. 2-tier full-width `Weather & Noise Stress Test` with enlarged `360×264` viewBox 3-panel small multiples).
+- **Enhanced Specimen Inspector & Theme Icon:** Added a large crisp `64×64` active specimen preview + `Inspect AI focus` jump inside the Confusion Matrix Selected Pair panel, added hero quick-action CTAs (`Explore 49 mistakes →`, `Try Guess First →`), and corrected the theme button mental model (Moon icon shown in Light mode; Sun icon shown in Dark mode).
+- **Full Deep-Link Support:** All legacy and new URL hashes route directly into their workspace and sub-view (`#overview`, `#per-class-panel`, `#confusion?pair=...`, `#gallery?tile=...`, `#guess-game`, `#calibration`, `#conformal-panel`, `#stress`, `#methodology`). Cache-busting query params bumped to `?v=5`.
+
 ## Phase B — "The Survey Plate" Visual Redesign
 
 - **Palette & Dark Mode:** Replaced monochrome gray theme with warm paper (`#F3F0E8`), deep forest ink (`#14231C`), survey orange (`#C74118` / `#D2491F`), muted field green (`#2F6B4F`), and 10 CVD-safe earth-toned land-cover tokens (`--cls-0`..`--cls-9`). Added persistent light/dark theme toggle (`#theme-toggle`, `localStorage('eurosat-survey-theme')`, `<meta name="theme-color">`, SVG `hidden` attribute toggling).
