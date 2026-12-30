@@ -30,6 +30,7 @@ export function createGalleryController({ samplesData, getLang }) {
   }
 
   function renderInspector(sample) {
+    if (!inspBodyEl) return;
     const lang = getLang();
     if (!sample) {
       inspBodyEl.innerHTML = `<p class="empty-state">${t(lang, 'cm_no_samples')}</p>`;
@@ -43,65 +44,67 @@ export function createGalleryController({ samplesData, getLang }) {
       .sort((a, b) => b.p - a.p);
 
     const statusBadge = sample.is_correct
-      ? `<span class="status-dot ok"></span>${t(lang, 'status_correct')}`
-      : `<span class="status-dot wrong"></span>${t(lang, 'status_wrong')}`;
+      ? `<span class="status-dot ok" aria-hidden="true"></span>${t(lang, 'status_correct')}`
+      : `<span class="status-dot wrong" aria-hidden="true"></span>${t(lang, 'status_wrong')}`;
 
     const stageHtml = sideBySide
       ? `
         <div class="cam-stage is-side-by-side">
           <div class="cam-box">
-            <img src="${sample.orig_url}" alt="${sample.image_id} original" />
+            <img src="${sample.orig_url}" alt="${sample.image_id} ${t(lang, 'cam_orig_cap')}" />
             <span class="cam-caption">${t(lang, 'cam_orig_cap')}</span>
           </div>
           <div class="cam-box">
-            <img src="${sample.orig_url}" alt="${sample.image_id} base" />
-            <img src="${sample.cam_url}" alt="${sample.image_id} Grad-CAM" style="opacity:${(camOpacity / 100).toFixed(2)};" />
+            <img src="${sample.orig_url}" alt="${sample.image_id} ${t(lang, 'cam_orig_cap')}" />
+            <img src="${sample.cam_url}" alt="${sample.image_id} ${t(lang, 'cam_heat_cap')}" style="opacity:${(camOpacity / 100).toFixed(2)};" />
             <span class="cam-caption">${t(lang, 'cam_heat_cap')}</span>
           </div>
         </div>`
       : `
         <div class="cam-stage">
           <div class="cam-box">
-            <img src="${sample.orig_url}" alt="${sample.image_id} original" />
-            <img id="cam-overlay-img" src="${sample.cam_url}" alt="${sample.image_id} Grad-CAM" style="opacity:${(camOpacity / 100).toFixed(2)};" />
+            <img src="${sample.orig_url}" alt="${sample.image_id} ${t(lang, 'cam_orig_cap')}" />
+            <img id="cam-overlay-img" src="${sample.cam_url}" alt="${sample.image_id} ${t(lang, 'cam_heat_cap')}" style="opacity:${(camOpacity / 100).toFixed(2)};" />
             <span class="cam-caption">${sample.image_id}</span>
           </div>
         </div>`;
 
     const c05Html = sample.conformal_05
-      .map((c) => `<span class="conformal-pill">${classLabel(samplesData.class_labels, c, lang)}</span>`)
+      .map((c) => `<span class="conformal-pill" style="border-color:var(--verify);background:var(--verify-soft);color:var(--ink);">${classLabel(samplesData.class_labels, c, lang)}</span>`)
       .join('');
     const c10Html = sample.conformal_10
-      .map((c) => `<span class="conformal-pill" style="border-color:var(--slate-blue);background:var(--slate-blue-soft);">${classLabel(samplesData.class_labels, c, lang)}</span>`)
+      .map((c) => `<span class="conformal-pill" style="border-color:var(--border-strong);background:var(--surface-recessed);color:var(--ink);">${classLabel(samplesData.class_labels, c, lang)}</span>`)
       .join('');
+
+    const emptyHtml = `<span style="font-size:0.74rem;color:var(--signal);font-weight:500;">${t(lang, 'cam_empty_set')}</span>`;
 
     inspBodyEl.innerHTML = `
       <div class="panel-head" style="margin-bottom:10px;">
         <h3 class="mono" style="font-size:0.86rem;">${sample.image_id}</h3>
-        <span style="font-size:0.76rem;color:var(--ink-muted);">${statusBadge}</span>
+        <span style="font-size:0.76rem;color:var(--ink-muted);display:inline-flex;align-items:center;gap:6px;">${statusBadge}</span>
       </div>
       ${stageHtml}
       <div class="cam-controls">
         <label for="cam-slider">${t(lang, 'cam_opacity')}</label>
         <input type="range" id="cam-slider" min="0" max="100" value="${camOpacity}" />
-        <span class="mono" id="cam-slider-val">${camOpacity}%</span>
-        <button type="button" class="seg-btn ${sideBySide ? 'is-active' : ''}" id="cam-mode-btn">${sideBySide ? t(lang, 'cam_stack') : t(lang, 'cam_side')}</button>
+        <span class="mono tabular" id="cam-slider-val">${camOpacity}%</span>
+        <button type="button" class="seg-btn ${sideBySide ? 'is-active' : ''}" aria-pressed="${sideBySide}" id="cam-mode-btn">${sideBySide ? t(lang, 'cam_stack') : t(lang, 'cam_side')}</button>
       </div>
       <div class="inspector-meta-grid">
         <div>
           <span class="meta-k">${t(lang, 'cm_true')}</span>
-          <span class="meta-v" style="color:var(--accent);">${tLbl}</span>
+          <span class="meta-v" style="color:var(--verify);">${tLbl}</span>
         </div>
         <div>
           <span class="meta-k">${t(lang, 'cm_pred')}</span>
-          <span class="meta-v" style="color:${sample.is_correct ? 'var(--accent)' : 'var(--coral)'};">${pLbl} (${(sample.confidence * 100).toFixed(1)}%)</span>
+          <span class="meta-v" style="color:${sample.is_correct ? 'var(--verify)' : 'var(--signal)'};">${pLbl} (${(sample.confidence * 100).toFixed(1)}%)</span>
         </div>
       </div>
       <div style="margin-bottom:12px;">
-        <div style="font-size:0.72rem;color:var(--ink-faint);margin-bottom:4px;">${t(lang, 'cam_conformal_title')} · α=0.05 (|C|=${sample.conformal_05_size}, ${sample.conformal_05_covered ? '✓' : '✗'})</div>
-        <div>${c05Html || '<span class="mono" style="font-size:0.72rem;color:var(--coral);">∅ empty set</span>'}</div>
-        <div style="font-size:0.72rem;color:var(--ink-faint);margin:6px 0 4px;">α=0.10 (|C|=${sample.conformal_10_size}, ${sample.conformal_10_covered ? '✓' : '✗'})</div>
-        <div>${c10Html || '<span class="mono" style="font-size:0.72rem;color:var(--coral);">∅ empty set</span>'}</div>
+        <div style="font-size:0.73rem;color:var(--ink-faint);margin-bottom:4px;" title="${t(lang, 'cam_set_tooltip', { alpha: '0.05', size: sample.conformal_05_size })}">${t(lang, 'cam_conformal_title')} · ${t(lang, 'cam_set_meta', { pct: '95', mark: sample.conformal_05_covered ? '✓' : '✗' })}</div>
+        <div>${c05Html || emptyHtml}</div>
+        <div style="font-size:0.73rem;color:var(--ink-faint);margin:7px 0 4px;" title="${t(lang, 'cam_set_tooltip', { alpha: '0.10', size: sample.conformal_10_size })}">${t(lang, 'cam_set_meta', { pct: '90', mark: sample.conformal_10_covered ? '✓' : '✗' })}</div>
+        <div>${c10Html || emptyHtml}</div>
       </div>
       <div style="font-size:0.74rem;font-weight:600;color:var(--ink-muted);margin-bottom:6px;">${t(lang, 'cam_probs_title')}</div>
       <div class="prob-list">
@@ -125,7 +128,7 @@ export function createGalleryController({ samplesData, getLang }) {
     if (slider) {
       slider.addEventListener('input', () => {
         camOpacity = Number(slider.value);
-        sliderVal.textContent = `${camOpacity}%`;
+        if (sliderVal) sliderVal.textContent = `${camOpacity}%`;
         const ov = document.getElementById('cam-overlay-img');
         if (ov) {
           ov.style.opacity = (camOpacity / 100).toFixed(2);
@@ -144,6 +147,7 @@ export function createGalleryController({ samplesData, getLang }) {
   }
 
   function populateClassFilter() {
+    if (!classSelect) return;
     const lang = getLang();
     const current = classFilter;
     classSelect.innerHTML = `<option value="all">${t(lang, 'flt_all_classes')}</option>` +
@@ -152,6 +156,7 @@ export function createGalleryController({ samplesData, getLang }) {
   }
 
   function render() {
+    if (!gridEl || !countEl) return;
     const lang = getLang();
     populateClassFilter();
     const list = filteredSamples();
@@ -169,15 +174,21 @@ export function createGalleryController({ samplesData, getLang }) {
 
     gridEl.innerHTML = list.map((s) => {
       const sel = s.image_id === selectedId;
-      const dotCls = !s.is_correct ? 'wrong' : (s.conformal_05_size !== 1 ? 'unc' : 'ok');
+      const isUnsure = s.conformal_05_size !== 1;
+      const dotCls = !s.is_correct ? 'wrong' : (isUnsure ? 'unc' : 'ok');
       const tLbl = classLabel(samplesData.class_labels, s.true_class, lang);
       const pLbl = classLabel(samplesData.class_labels, s.pred_class, lang);
+      const subText = s.is_correct ? `${(s.confidence * 100).toFixed(0)}%` : `→ ${pLbl}`;
+      const badgeHtml = isUnsure
+        ? `<span class="sample-badge is-unsure">${t(lang, 'status_uncertain')}</span>`
+        : '';
+
       return `
-        <button type="button" class="sample-card ${sel ? 'is-selected' : ''} ${s.is_correct ? '' : 'is-wrong'}" data-sid="${s.image_id}">
+        <button type="button" class="sample-card ${sel ? 'is-selected' : ''} ${s.is_correct ? '' : 'is-wrong'}" data-sid="${s.image_id}" aria-pressed="${sel}">
           <img src="${s.orig_url}" alt="${s.image_id} ${tLbl}" loading="lazy" />
           <div class="sample-card-meta">
-            <div class="sample-card-title"><span class="status-dot ${dotCls}"></span>${tLbl}</div>
-            <div class="sample-card-sub">${s.is_correct ? `${(s.confidence * 100).toFixed(0)}%` : `→ ${pLbl}`} · |C|=${s.conformal_05_size}</div>
+            <div class="sample-card-title"><span class="status-dot ${dotCls}" aria-hidden="true"></span><span>${tLbl}</span></div>
+            <div class="sample-card-sub"><span class="tabular">${subText}</span>${badgeHtml}</div>
           </div>
         </button>`;
     }).join('');
@@ -185,7 +196,11 @@ export function createGalleryController({ samplesData, getLang }) {
     gridEl.querySelectorAll('[data-sid]').forEach((card) => {
       card.addEventListener('click', () => {
         selectedId = card.dataset.sid;
-        gridEl.querySelectorAll('.sample-card').forEach((el) => el.classList.toggle('is-selected', el.dataset.sid === selectedId));
+        gridEl.querySelectorAll('.sample-card').forEach((node) => {
+          const isSel = node.dataset.sid === selectedId;
+          node.classList.toggle('is-selected', isSel);
+          node.setAttribute('aria-pressed', String(isSel));
+        });
         const found = samplesData.samples.find((s) => s.image_id === selectedId);
         renderInspector(found);
       });
@@ -196,28 +211,44 @@ export function createGalleryController({ samplesData, getLang }) {
   }
 
   // Bind filter controls
-  statusGroup.querySelectorAll('[data-status]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      statusFilter = btn.dataset.status;
-      statusGroup.querySelectorAll('[data-status]').forEach((b) => b.classList.toggle('is-active', b === btn));
+  if (statusGroup) {
+    statusGroup.querySelectorAll('[data-status]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        statusFilter = btn.dataset.status;
+        statusGroup.querySelectorAll('[data-status]').forEach((b) => {
+          const active = b === btn;
+          b.classList.toggle('is-active', active);
+          b.setAttribute('aria-pressed', String(active));
+        });
+        render();
+      });
+    });
+  }
+  if (classSelect) {
+    classSelect.addEventListener('change', () => {
+      classFilter = classSelect.value;
       render();
     });
-  });
-  classSelect.addEventListener('change', () => {
-    classFilter = classSelect.value;
-    render();
-  });
-  searchInput.addEventListener('input', () => {
-    query = searchInput.value;
-    render();
-  });
+  }
+  if (searchInput) {
+    searchInput.addEventListener('input', () => {
+      query = searchInput.value;
+      render();
+    });
+  }
 
   function selectSampleById(id) {
     statusFilter = 'all';
     classFilter = 'all';
     query = '';
-    searchInput.value = '';
-    statusGroup.querySelectorAll('[data-status]').forEach((b) => b.classList.toggle('is-active', b.dataset.status === 'all'));
+    if (searchInput) searchInput.value = '';
+    if (statusGroup) {
+      statusGroup.querySelectorAll('[data-status]').forEach((b) => {
+        const active = b.dataset.status === 'all';
+        b.classList.toggle('is-active', active);
+        b.setAttribute('aria-pressed', String(active));
+      });
+    }
     selectedId = id;
     render();
   }

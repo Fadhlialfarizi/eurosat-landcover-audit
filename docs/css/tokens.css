@@ -1,69 +1,72 @@
-/* EuroSAT Land-Cover Audit — Design Tokens (Cartographic Telemetry Archetype) */
+/* EuroSAT Land-Cover Audit — "Orbital Plate" Design Tokens (Single Monochrome-Gray Theme) */
 
-:root,
-html[data-theme="dark"] {
-  --bg: #080c10;
-  --bg-elev: #0e141b;
-  --bg-elev-2: #141c25;
-  --bg-glass: rgba(14, 20, 27, 0.88);
-  --border: rgba(196, 214, 228, 0.12);
-  --border-strong: rgba(196, 214, 228, 0.24);
+:root {
+  /* Architectural monochrome-gray canvas & matte surfaces */
+  --bg: #ECEEEF;
+  --surface: #F6F7F8;
+  --surface-recessed: #E2E5E8;
+  --surface-hover: #D7DBE0;
+  --bg-glass: rgba(246, 247, 248, 0.92);
 
-  --ink: #ecf2f6;
-  --ink-muted: #9eb0be;
-  --ink-faint: #6f8291;
+  /* Crisp hairline rules */
+  --border: #D0D5DC;
+  --border-strong: #A6B0BC;
 
-  /* Structural accents inspired by Sentinel-2 false-color cartography */
-  --accent: #3cb8a6;        /* spectral teal */
-  --accent-soft: rgba(60, 184, 166, 0.14);
-  --accent-ink: #06211d;
-  --amber: #e2a23b;         /* calibration warning / uncertainty */
-  --amber-soft: rgba(226, 162, 59, 0.14);
-  --coral: #e06c58;         /* error / misclassification / drop */
-  --coral-soft: rgba(224, 108, 88, 0.14);
-  --slate-blue: #6fa3d6;    /* raw / baseline comparison */
-  --slate-blue-soft: rgba(111, 163, 214, 0.14);
+  /* Ink hierarchy (WCAG AA/AAA verified on --surface and --bg) */
+  --ink: #181B1F;            /* 16.3:1 on --surface, 15.0:1 on --bg */
+  --ink-muted: #4A525B;      /* 7.4:1 on --surface, 6.8:1 on --bg */
+  --ink-faint: #58616B;      /* 5.9:1 on --surface, 5.4:1 on --bg */
 
-  --cm-diag-base: 60, 184, 166;
-  --cm-err-base: 224, 108, 88;
-  --chart-grid: rgba(196, 214, 228, 0.10);
-  --chart-axis: rgba(196, 214, 228, 0.28);
+  /* Braun charcoal active control state */
+  --control-active: #1F2429;
+  --control-active-ink: #F6F7F8; /* 14.4:1 */
 
-  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-serif: "Newsreader", "Georgia", "Times New Roman", serif;
-  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Code", Consolas, monospace;
+  /* Strict focal accents (<5% canvas area) */
+  --verify: #0B6B53;         /* Verified Emerald: 6.0:1 on --surface, 5.6:1 on --bg */
+  --verify-soft: rgba(11, 107, 83, 0.10);
+  --signal: #B93418;         /* Signal Vermilion: 5.5:1 on --surface, 5.1:1 on --bg */
+  --signal-soft: rgba(185, 52, 24, 0.09);
 
+  /* Neutral data-series tokens */
+  --series-primary: #181B1F;
+  --series-secondary: #58616B;
+
+  /* Confusion matrix & SVG chart coordinate primitives */
+  --cm-diag-base: 11, 107, 83;
+  --cm-err-base: 185, 52, 24;
+  --chart-grid: rgba(24, 27, 31, 0.09);
+  --chart-axis: rgba(24, 27, 31, 0.28);
+
+  /* Compatibility aliases (mapped strictly into Orbital Plate palette) */
+  --bg-elev: var(--surface);
+  --bg-elev-2: var(--surface-recessed);
+  --accent: var(--verify);
+  --accent-soft: var(--verify-soft);
+  --accent-ink: #F6F7F8;
+  --amber: var(--signal);
+  --amber-soft: var(--signal-soft);
+  --coral: var(--signal);
+  --coral-soft: var(--signal-soft);
+  --slate-blue: var(--series-secondary);
+  --slate-blue-soft: rgba(88, 97, 107, 0.12);
+
+  /* Typography — local system stacks, zero external CDNs */
+  --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "JetBrains Mono", "Cascadia Code", ui-monospace, SFMono-Regular, Consolas, monospace;
+
+  /* Strict 8px spatial rhythm */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 48px;
+  --space-12: 64px;
+
+  /* Sharp instrument geometry */
   --radius-sm: 4px;
-  --radius-md: 8px;
-  --radius-lg: 12px;
-  --nav-h: 56px;
-  --max-w: 1280px;
-}
-
-html[data-theme="light"] {
-  --bg: #f5f3ee;
-  --bg-elev: #ffffff;
-  --bg-elev-2: #ece8df;
-  --bg-glass: rgba(245, 243, 238, 0.92);
-  --border: rgba(22, 34, 42, 0.12);
-  --border-strong: rgba(22, 34, 42, 0.26);
-
-  --ink: #142028;
-  --ink-muted: #4b5c68;
-  --ink-faint: #677782;
-
-  --accent: #0f766e;
-  --accent-soft: rgba(15, 118, 110, 0.11);
-  --accent-ink: #f4fbfa;
-  --amber: #a8640b;
-  --amber-soft: rgba(168, 100, 11, 0.12);
-  --coral: #b93c2a;
-  --coral-soft: rgba(185, 60, 42, 0.11);
-  --slate-blue: #2d5f94;
-  --slate-blue-soft: rgba(45, 95, 148, 0.11);
-
-  --cm-diag-base: 15, 118, 110;
-  --cm-err-base: 185, 60, 42;
-  --chart-grid: rgba(22, 34, 42, 0.09);
-  --chart-axis: rgba(22, 34, 42, 0.26);
+  --radius-md: 6px;
+  --nav-h: 54px;
+  --max-w: 1240px;
 }

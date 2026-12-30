@@ -1,4 +1,4 @@
-// Main application bootstrapper for EuroSAT Land-Cover Audit Observatory
+// Main application bootstrapper for EuroSAT Land-Cover Audit (single monochrome-gray Orbital Plate design)
 
 import {
   renderConformalCharts,
@@ -10,10 +10,31 @@ import { createGalleryController } from './gallery.js';
 import { I18N, classLabel, t } from './i18n.js';
 import { createConfusionMatrixController } from './matrix.js';
 
-let lang = document.documentElement.getAttribute('lang') === 'id' ? 'id' : 'en';
-let theme = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+const HERO_PREFERRED_IDS = [
+  'Forest_1612',
+  'Residential_2541',
+  'River_1941',
+  'AnnualCrop_2853',
+  'Industrial_1412',
+  'SeaLake_1035',
+];
 
-let state = {
+function resolveInitialLang() {
+  try {
+    const urlLang = new URLSearchParams(window.location.search).get('lang');
+    if (urlLang === 'en' || urlLang === 'id') return urlLang;
+  } catch (_) {}
+  try {
+    const saved = localStorage.getItem('eurosat-audit-lang');
+    if (saved === 'en' || saved === 'id') return saved;
+  } catch (_) {}
+  return document.documentElement.getAttribute('lang') === 'id' ? 'id' : 'en';
+}
+
+let lang = resolveInitialLang();
+let showTechCols = false;
+
+const state = {
   summary: null,
   cm: null,
   calConf: null,
@@ -29,111 +50,223 @@ let state = {
 let cmCtrl = null;
 let galleryCtrl = null;
 
-function applyTheme(next) {
-  theme = next;
-  document.documentElement.setAttribute('data-theme', theme);
-  document.getElementById('theme-icon-sun').toggleAttribute('hidden', theme !== 'dark');
-  document.getElementById('theme-icon-moon').toggleAttribute('hidden', theme === 'dark');
-  try {
-    localStorage.setItem('eurosat-audit-theme', theme);
-  } catch (_) {}
-}
-
-function applyStaticI18n() {
-  document.documentElement.setAttribute('lang', lang);
-  document.getElementById('lang-toggle').textContent = lang === 'en' ? 'ID' : 'EN';
-  document.querySelectorAll('[data-i18n]').forEach((el) => {
-    const key = el.dataset.i18n;
-    if (I18N[lang][key]) el.textContent = I18N[lang][key];
-  });
-  document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
-    const key = el.dataset.i18nPlaceholder;
-    if (I18N[lang][key]) el.setAttribute('placeholder', I18N[lang][key]);
-  });
+function fmtInt(n) {
+  return Number(n).toLocaleString(lang === 'id' ? 'id-ID' : 'en-US');
 }
 
 function fmtPct(v, digits = 2) {
   return `${(v * 100).toFixed(digits)}%`;
 }
 
+function fmtNum(v, digits = 4) {
+  const s = Number(v).toFixed(digits);
+  return lang === 'id' ? s.replace('.', ',') : s;
+}
+
+function syncBenchTechToggle() {
+  const btn = document.getElementById('bench-tech-toggle');
+  const table = document.getElementById('benchmark-table');
+  if (table) table.classList.toggle('show-tech-cols', showTechCols);
+  if (btn) {
+    btn.setAttribute('aria-pressed', String(showTechCols));
+    btn.textContent = t(lang, showTechCols ? 'bench_tech_hide' : 'bench_tech_toggle');
+  }
+}
+
+function applyStaticI18n() {
+  document.documentElement.setAttribute('lang', lang);
+  document.title = t(lang, 'page_title');
+  const descMeta = document.querySelector('meta[name="description"]');
+  if (descMeta) descMeta.setAttribute('content', t(lang, 'meta_description'));
+
+  const langBtn = document.getElementById('lang-toggle');
+  if (langBtn) {
+    langBtn.textContent = lang === 'en' ? 'ID' : 'EN';
+    langBtn.setAttribute('aria-label', lang === 'en' ? 'Switch language to Indonesian' : 'Ganti bahasa ke Inggris');
+  }
+
+  document.querySelectorAll('[data-i18n]').forEach((el) => {
+    const key = el.dataset.i18n;
+    const val = I18N[lang][key];
+    if (val !== undefined && !val.includes('{')) el.textContent = val;
+  });
+  document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+    const key = el.dataset.i18nPlaceholder;
+    if (I18N[lang][key] !== undefined) el.setAttribute('placeholder', I18N[lang][key]);
+  });
+
+  syncBenchTechToggle();
+}
+
+function pickHeroSamples(samplesList) {
+  const byId = new Map(samplesList.map((s) => [s.image_id, s]));
+  const picked = [];
+  const usedIds = new Set();
+  const usedClasses = new Set();
+
+  for (const id of HERO_PREFERRED_IDS) {
+    const s = byId.get(id);
+    if (s) {
+      picked.push(s);
+      usedIds.add(s.image_id);
+      usedClasses.add(s.true_class);
+    }
+  }
+
+  if (picked.length < 6) {
+    for (const s of samplesList) {
+      if (picked.length >= 6) break;
+      if (s.is_correct && !usedIds.has(s.image_id) && !usedClasses.has(s.true_class)) {
+        picked.push(s);
+        usedIds.add(s.image_id);
+        usedClasses.add(s.true_class);
+      }
+    }
+  }
+  return picked.slice(0, 6);
+}
+
+function renderHeroSatGrid() {
+  const grid = document.getElementById('hero-sat-grid');
+  if (!grid || !state.samples) return;
+
+  const tiles = pickHeroSamples(state.samples.samples);
+  grid.innerHTML = tiles.map((s) => {
+    const clsLbl = classLabel(state.samples.class_labels, s.true_class, lang);
+    const confPct = Math.round(s.confidence * 100);
+    return `
+      <button type="button" class="hero-sat-tile" data-hero-sample="${s.image_id}" aria-label="${t(lang, 'hero_tile_aria', { cls: clsLbl, conf: confPct })}">
+        <img src="${s.orig_url}" alt="${clsLbl}" loading="eager" />
+        <span class="hero-sat-cap">
+          <span class="status-dot ok" aria-hidden="true"></span>
+          <span class="hero-sat-name">${clsLbl}</span>
+          <span class="hero-sat-conf mono tabular">${confPct}%</span>
+        </span>
+      </button>`;
+  }).join('');
+
+  grid.querySelectorAll('[data-hero-sample]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (galleryCtrl) galleryCtrl.selectSampleById(btn.dataset.heroSample);
+      const gal = document.getElementById('gallery');
+      if (gal) gal.scrollIntoView({ behavior: 'smooth' });
+    });
+  });
+}
+
 function renderOverview() {
-  const { summary } = state;
+  const { summary, calConf, samples } = state;
   const ds = summary.dataset;
   const hl = summary.highlights;
   const cnn = summary.models.find((m) => m.key === 'resnet18_calibrated');
   const bestBase = summary.models.find((m) => m.key === hl.best_baseline_key);
+  const testN = ds.split_counts.test;
+  const mistakes = samples ? samples.total_test_misclassified : Math.round((1 - cnn.test_accuracy) * testN);
+  const unsureCount = calConf.conformal.alphas['0.05'].set_size_histogram['0'] ?? 0;
 
-  document.getElementById('hero-meta-strip').innerHTML = `
-    <span>${ds.total_images.toLocaleString()} tiles · 64×64 RGB</span>
-    <span>Split ${ds.split_counts.train.toLocaleString()} / ${ds.split_counts.val.toLocaleString()} / ${ds.split_counts.test.toLocaleString()}</span>
-    <span>seed=${ds.seed}</span>
-    <span>assets ${summary.assets_budget.total_mb.toFixed(2)} / ${summary.assets_budget.max_mb.toFixed(0)} MB</span>
-  `;
+  const heroMetaEl = document.getElementById('hero-meta-strip');
+  if (heroMetaEl) {
+    heroMetaEl.textContent = t(lang, 'hero_meta', {
+      total: fmtInt(ds.total_images),
+      classes: ds.num_classes,
+      test: fmtInt(testN),
+    });
+  }
+
+  renderHeroSatGrid();
 
   const gainPp = (cnn.test_accuracy - bestBase.test_accuracy) * 100;
-  document.getElementById('kpi-strip').innerHTML = `
-    <div class="kpi-cell">
-      <div class="kpi-label">${t(lang, 'kpi_cnn_acc')}</div>
-      <div class="kpi-value accent tabular">${fmtPct(cnn.test_accuracy)}</div>
-      <div class="kpi-sub">F1 ${fmtPct(cnn.test_macro_f1)} · +${gainPp.toFixed(1)} pp vs ${bestBase.label.split(' ')[0]}</div>
-    </div>
-    <div class="kpi-cell">
-      <div class="kpi-label">${t(lang, 'kpi_ece')}</div>
-      <div class="kpi-value tabular">${fmtPct(hl.ece_after)}</div>
-      <div class="kpi-sub">T* = ${hl.temperature.toFixed(3)} · raw ${fmtPct(hl.ece_before)}</div>
-    </div>
-    <div class="kpi-cell">
-      <div class="kpi-label">${t(lang, 'kpi_conf')}</div>
-      <div class="kpi-value amber tabular">${fmtPct(hl.conformal_05_coverage)}</div>
-      <div class="kpi-sub">avg |C₉₅| = ${hl.conformal_05_avg_size.toFixed(3)} · 90%: ${fmtPct(hl.conformal_10_coverage)}</div>
-    </div>
-    <div class="kpi-cell">
-      <div class="kpi-label">${t(lang, 'kpi_stress')}</div>
-      <div class="kpi-value coral tabular">${fmtPct(hl.fog_s4_accuracy, 1)} / ${fmtPct(hl.noise_s4_accuracy, 1)}</div>
-      <div class="kpi-sub">clean ${fmtPct(hl.clean_accuracy, 1)} · dark ${fmtPct(hl.brightness_s4_accuracy, 1)}</div>
-    </div>
-  `;
+  const kpiStrip = document.getElementById('kpi-strip');
+  if (kpiStrip) {
+    kpiStrip.innerHTML = `
+      <div class="kpi-cell">
+        <div class="kpi-label">${t(lang, 'kpi_cnn_acc')}</div>
+        <div class="kpi-value accent tabular" style="color:var(--verify);">${fmtPct(cnn.test_accuracy)}</div>
+        <div class="kpi-sub">${t(lang, 'kpi_cnn_sub', {
+          err: fmtInt(mistakes),
+          n: fmtInt(testN),
+          gain: fmtNum(gainPp, 1),
+          base: bestBase.label.split(' ')[0],
+        })}</div>
+      </div>
+      <div class="kpi-cell">
+        <div class="kpi-label">${t(lang, 'kpi_ece')}</div>
+        <div class="kpi-value tabular">${fmtPct(hl.ece_after)}</div>
+        <div class="kpi-sub">${t(lang, 'kpi_ece_sub', { raw: fmtPct(hl.ece_before) })}</div>
+      </div>
+      <div class="kpi-cell">
+        <div class="kpi-label">${t(lang, 'kpi_conf')}</div>
+        <div class="kpi-value tabular">${fmtPct(hl.conformal_05_coverage)}</div>
+        <div class="kpi-sub">${t(lang, 'kpi_conf_sub', {
+          unsure: fmtInt(unsureCount),
+          c90: fmtPct(hl.conformal_10_coverage, 1),
+        })}</div>
+      </div>
+      <div class="kpi-cell">
+        <div class="kpi-label">${t(lang, 'kpi_stress')}</div>
+        <div class="kpi-value coral tabular" style="color:var(--signal);">${fmtPct(hl.fog_s4_accuracy, 1)} / ${fmtPct(hl.noise_s4_accuracy, 1)}</div>
+        <div class="kpi-sub">${t(lang, 'kpi_stress_sub', {
+          clean: fmtPct(hl.clean_accuracy, 1),
+          dark: fmtPct(hl.brightness_s4_accuracy, 1),
+        })}</div>
+      </div>
+    `;
+  }
 
-  document.getElementById('bench-test-count').textContent = `n_test = ${ds.split_counts.test.toLocaleString()}`;
+  const benchSub = document.getElementById('bench-test-count');
+  if (benchSub) benchSub.textContent = t(lang, 'bench_sub', { n: fmtInt(testN) });
+
   const tbody = document.querySelector('#benchmark-table tbody');
-  tbody.innerHTML = summary.models.map((m) => `
-    <tr class="${m.key === 'resnet18_calibrated' ? 'is-highlight' : ''}">
-      <td><strong>${m.label}</strong><span class="model-family">${m.family}</span></td>
-      <td class="mono tabular">${fmtPct(m.val_macro_f1)}</td>
-      <td class="mono tabular">${fmtPct(m.test_accuracy)}</td>
-      <td class="mono tabular">${fmtPct(m.test_macro_f1)}</td>
-      <td class="mono tabular">${m.test_log_loss.toFixed(4)}</td>
-      <td class="mono tabular">${m.test_brier_score.toFixed(4)}</td>
-      <td class="mono tabular">${fmtPct(m.test_ece)}</td>
-    </tr>
-  `).join('');
+  if (tbody) {
+    tbody.innerHTML = summary.models.map((m) => `
+      <tr class="${m.key === 'resnet18_calibrated' ? 'is-highlight' : ''}">
+        <td><strong>${m.label}</strong><span class="model-family">${m.family}</span></td>
+        <td class="col-tech mono tabular">${fmtPct(m.val_macro_f1)}</td>
+        <td class="mono tabular">${fmtPct(m.test_accuracy)}</td>
+        <td class="mono tabular">${fmtPct(m.test_macro_f1)}</td>
+        <td class="col-tech mono tabular">${m.test_log_loss.toFixed(4)}</td>
+        <td class="col-tech mono tabular">${m.test_brier_score.toFixed(4)}</td>
+        <td class="col-tech mono tabular">${fmtPct(m.test_ece)}</td>
+      </tr>
+    `).join('');
+  }
+  syncBenchTechToggle();
 
   const sel = document.getElementById('per-class-model');
-  sel.innerHTML = summary.models.map((m) => `<option value="${m.key}">${m.label}</option>`).join('');
-  sel.value = state.perClassModel;
+  if (sel) {
+    sel.innerHTML = summary.models.map((m) => `<option value="${m.key}">${m.label}</option>`).join('');
+    sel.value = state.perClassModel;
+  }
   const active = summary.models.find((m) => m.key === state.perClassModel) || cnn;
   renderPerClassChart(document.getElementById('per-class-chart'), active.per_class, ds.class_labels, lang);
 }
 
 function renderCalibrationAndConformal() {
-  const { cal, conf } = { cal: state.calConf.calibration, conf: state.calConf.conformal };
+  const { calibration: cal, conformal: conf } = state.calConf;
   const after = cal.test_after;
   const before = cal.test_before;
-  document.getElementById('cal-stats-row').innerHTML = `
-    <div><div class="stat-mini-label">T* (val)</div><div class="stat-mini-val tabular">${cal.temperature.toFixed(4)}</div></div>
-    <div><div class="stat-mini-label">ECE</div><div class="stat-mini-val tabular">${fmtPct(before.ece)} → ${fmtPct(after.ece)}</div></div>
-    <div><div class="stat-mini-label">Log-Loss</div><div class="stat-mini-val tabular">${before.log_loss.toFixed(3)} → ${after.log_loss.toFixed(3)}</div></div>
-    <div><div class="stat-mini-label">Brier</div><div class="stat-mini-val tabular">${before.brier_score.toFixed(3)} → ${after.brier_score.toFixed(3)}</div></div>
-  `;
-  renderReliabilityChart(document.getElementById('reliability-chart'), cal, state.relMode);
+
+  const calStats = document.getElementById('cal-stats-row');
+  if (calStats) {
+    calStats.innerHTML = `
+      <div><div class="stat-mini-label">${t(lang, 'cal_stat_temp')}</div><div class="stat-mini-val tabular">${cal.temperature.toFixed(4)}</div></div>
+      <div><div class="stat-mini-label">${t(lang, 'cal_stat_ece')}</div><div class="stat-mini-val tabular">${fmtPct(before.ece)} → ${fmtPct(after.ece)}</div></div>
+      <div><div class="stat-mini-label">${t(lang, 'cal_stat_ll')}</div><div class="stat-mini-val tabular">${before.log_loss.toFixed(3)} → ${after.log_loss.toFixed(3)}</div></div>
+      <div><div class="stat-mini-label">${t(lang, 'cal_stat_brier')}</div><div class="stat-mini-val tabular">${before.brier_score.toFixed(3)} → ${after.brier_score.toFixed(3)}</div></div>
+    `;
+  }
+  renderReliabilityChart(document.getElementById('reliability-chart'), cal, state.relMode, lang);
 
   const aRep = conf.alphas[state.confAlpha];
-  document.getElementById('conf-stats-row').innerHTML = `
-    <div><div class="stat-mini-label">${t(lang, 'conf_target')}</div><div class="stat-mini-val tabular">${fmtPct(aRep.target_coverage, 0)}</div></div>
-    <div><div class="stat-mini-label">${t(lang, 'conf_empirical')}</div><div class="stat-mini-val tabular" style="color:var(--accent);">${fmtPct(aRep.empirical_coverage)}</div></div>
-    <div><div class="stat-mini-label">${t(lang, 'conf_avg_sz')}</div><div class="stat-mini-val tabular">${aRep.avg_set_size.toFixed(3)}</div></div>
-    <div><div class="stat-mini-label">${t(lang, 'conf_qhat')}</div><div class="stat-mini-val tabular">${aRep.q_hat.toFixed(4)}</div></div>
-  `;
+  const confStats = document.getElementById('conf-stats-row');
+  if (confStats) {
+    confStats.innerHTML = `
+      <div><div class="stat-mini-label">${t(lang, 'conf_target')}</div><div class="stat-mini-val tabular">${fmtPct(aRep.target_coverage, 0)}</div></div>
+      <div><div class="stat-mini-label">${t(lang, 'conf_empirical')}</div><div class="stat-mini-val tabular" style="color:var(--verify);">${fmtPct(aRep.empirical_coverage)}</div></div>
+      <div><div class="stat-mini-label">${t(lang, 'conf_avg_sz')}</div><div class="stat-mini-val tabular">${aRep.avg_set_size.toFixed(3)}</div></div>
+      <div><div class="stat-mini-label">${t(lang, 'conf_qhat')}</div><div class="stat-mini-val tabular">${aRep.q_hat.toFixed(4)}</div></div>
+    `;
+  }
   renderConformalCharts(
     document.getElementById('conformal-size-chart'),
     document.getElementById('conformal-class-chart'),
@@ -143,147 +276,216 @@ function renderCalibrationAndConformal() {
     t(lang, 'conf_size_hist'),
     t(lang, 'conf_by_class'),
   );
+
+  const techBodyEl = document.getElementById('cal-tech-body');
+  if (techBodyEl) {
+    techBodyEl.textContent = t(lang, 'cal_tech_body', {
+      temp: fmtNum(cal.temperature, 4),
+      nval: fmtInt(conf.n_calibration),
+      ll0: fmtNum(before.log_loss, 4),
+      ll1: fmtNum(after.log_loss, 4),
+      br0: fmtNum(before.brier_score, 4),
+      br1: fmtNum(after.brier_score, 4),
+      e0: fmtPct(before.ece),
+      e1: fmtPct(after.ece),
+      qhat: fmtNum(aRep.q_hat, 4),
+      prob: fmtNum(aRep.prob_threshold * 100, 1),
+    });
+  }
+
   const lacNoteEl = document.getElementById('conformal-lac-note');
   if (lacNoteEl) {
-    const cnnAcc = state.calConf.calibration.test_after.accuracy;
+    const cnnAcc = after.accuracy;
     lacNoteEl.textContent = t(lang, 'conf_lac_note', {
-      acc: (cnnAcc * 100).toFixed(2),
+      acc: fmtNum(cnnAcc * 100, 1),
       tgt: (aRep.target_coverage * 100).toFixed(0),
-      qhat: aRep.q_hat.toFixed(4),
-      empty: aRep.set_size_histogram['0'] ?? 0,
-      multi: (aRep.set_size_histogram['2'] ?? 0) + (aRep.set_size_histogram['3+'] ?? 0),
+      qhat: fmtNum(aRep.q_hat, 4),
+      empty: fmtInt(aRep.set_size_histogram['0'] ?? 0),
+      multi: fmtInt((aRep.set_size_histogram['2'] ?? 0) + (aRep.set_size_histogram['3+'] ?? 0)),
     });
   }
 }
 
 function renderStress() {
   const { stress, summary } = state;
-  renderStressChart(document.getElementById('stress-chart'), stress, state.stressMetric);
+  const noteEl = document.querySelector('#stress [data-i18n="stress_note"]');
+  if (noteEl) {
+    noteEl.textContent = t(lang, 'stress_note', { n: fmtInt(stress.n_test) });
+  }
 
   const vs = stress.visual_strip;
   const clsLbl = classLabel(summary.dataset.class_labels, vs.class_name, lang);
-  document.getElementById('stress-strip-title').textContent = t(lang, 'stress_strip_label', {
-    cls: clsLbl,
-    conf: `${(vs.clean_confidence * 100).toFixed(1)}%`,
-  });
+  const stripTitleEl = document.getElementById('stress-strip-title');
+  if (stripTitleEl) {
+    stripTitleEl.textContent = t(lang, 'stress_strip_label', {
+      cls: clsLbl,
+      conf: `${(vs.clean_confidence * 100).toFixed(1)}%`,
+    });
+  }
+
+  const corrLabel = state.stressCorr === 'fog_haze'
+    ? t(lang, 'corr_fog')
+    : state.stressCorr === 'brightness_drop'
+      ? t(lang, 'corr_bright')
+      : t(lang, 'corr_noise');
 
   const stripImgs = vs.images[state.stressCorr];
   const series = stress.corruptions[state.stressCorr];
-  document.getElementById('stress-strip-grid').innerHTML = stripImgs.map((src, idx) => {
-    const pt = series[idx];
-    return `
-      <div class="stress-frame">
-        <img src="${src}" alt="${state.stressCorr} severity ${idx}" loading="lazy" />
-        <div class="stress-frame-cap">
-          <span>S${idx}</span>
-          <span>${fmtPct(pt.accuracy, 1)}</span>
-        </div>
-      </div>`;
-  }).join('');
+  const stripGridEl = document.getElementById('stress-strip-grid');
+  if (stripGridEl) {
+    stripGridEl.innerHTML = stripImgs.map((src, idx) => {
+      const pt = series[idx];
+      const sevLbl = pt.severity === 0 ? t(lang, 'sev_clean') : `S${pt.severity}`;
+      const isDrop = pt.accuracy < 0.80;
+      return `
+        <div class="stress-frame ${isDrop ? 'is-drop' : ''}" aria-label="${t(lang, 'stress_tile_aria', { corr: corrLabel, sev: sevLbl, acc: fmtPct(pt.accuracy, 1) })}">
+          <img src="${src}" alt="${corrLabel} ${sevLbl}" loading="lazy" />
+          <div class="stress-frame-cap">
+            <span>${sevLbl}</span>
+            <span class="tabular" style="${isDrop ? 'color:var(--signal);font-weight:600;' : ''}">${fmtPct(pt.accuracy, 1)}</span>
+          </div>
+        </div>`;
+    }).join('');
+  }
 
-  document.getElementById('stress-table-wrap').innerHTML = `
-    <table class="audit-table">
-      <thead>
-        <tr>
-          <th>${t(lang, 'severity')}</th>
-          <th>Params</th>
-          <th>${t(lang, 'sm_acc')}</th>
-          <th>${t(lang, 'sm_f1')}</th>
-          <th>${t(lang, 'sm_ece')}</th>
-          <th>${t(lang, 'sm_cov')}</th>
-          <th>${t(lang, 'sm_size')}</th>
-        </tr>
-      </thead>
-      <tbody>
-        ${series.map((pt) => `
+  renderStressChart(document.getElementById('stress-chart'), stress, state.stressMetric, lang);
+
+  const tableWrapEl = document.getElementById('stress-table-wrap');
+  if (tableWrapEl) {
+    tableWrapEl.innerHTML = `
+      <table class="audit-table">
+        <thead>
           <tr>
-            <td style="text-align:left;" class="mono">${pt.severity === 0 ? 'S0 (Clean)' : `S${pt.severity}`}</td>
-            <td class="mono" style="color:var(--ink-faint);">${pt.param_label}</td>
-            <td class="mono tabular">${fmtPct(pt.accuracy)}</td>
-            <td class="mono tabular">${fmtPct(pt.macro_f1)}</td>
-            <td class="mono tabular">${fmtPct(pt.ece)}</td>
-            <td class="mono tabular">${fmtPct(pt.conformal_05_coverage)}</td>
-            <td class="mono tabular">${pt.conformal_05_avg_size.toFixed(3)}</td>
+            <th>${t(lang, 'severity')}</th>
+            <th>${t(lang, 'th_params')}</th>
+            <th>${t(lang, 'sm_acc')}</th>
+            <th>${t(lang, 'sm_f1')}</th>
+            <th>${t(lang, 'sm_ece')}</th>
+            <th>${t(lang, 'sm_cov')}</th>
+            <th>${t(lang, 'sm_size')}</th>
           </tr>
-        `).join('')}
-      </tbody>
-    </table>
-  `;
+        </thead>
+        <tbody>
+          ${series.map((pt) => `
+            <tr>
+              <td style="text-align:left;" class="mono">${pt.severity === 0 ? t(lang, 'sev_clean') : `S${pt.severity}`}</td>
+              <td class="mono" style="color:var(--ink-faint);">${pt.severity === 0 ? t(lang, 'stress_clean_param') : pt.param_label}</td>
+              <td class="mono tabular">${fmtPct(pt.accuracy)}</td>
+              <td class="mono tabular">${fmtPct(pt.macro_f1)}</td>
+              <td class="mono tabular">${fmtPct(pt.ece)}</td>
+              <td class="mono tabular">${fmtPct(pt.conformal_05_coverage)}</td>
+              <td class="mono tabular">${pt.conformal_05_avg_size.toFixed(3)}</td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    `;
+  }
 }
 
 function renderMethodology() {
-  const { summary } = state;
+  const { summary, calConf } = state;
   const ds = summary.dataset;
   const tr = summary.training;
+  const conf = calConf.conformal;
 
-  const protoEn = [
-    `<strong>Dataset Validation:</strong> All ${ds.total_images.toLocaleString()} EuroSAT RGB files verified as 64×64×3 RGB; MD5 hashes computed per image (${ds.duplicate_md5_groups} duplicate hash group(s) kept strictly inside one split).`,
-    `<strong>Stratified Split (seed=${ds.seed}):</strong> ${ds.split_counts.train.toLocaleString()} train / ${ds.split_counts.val.toLocaleString()} val / ${ds.split_counts.test.toLocaleString()} test (${ds.split_strategy}). Zero overlap in image_id, rel_path, or MD5.`,
-    `<strong>Classical Baselines:</strong> ${summary.classical_features.feature_count} deterministic features (per-channel RGB statistics, ratios, 8-bin histograms, GLCM texture at d=1,2). Scaler fitted on train only; hyperparameters tuned strictly on val.`,
-    `<strong>ResNet18 Fine-Tuning:</strong> Pretrained ImageNet1K_V1, resized to ${tr.img_size}×${tr.img_size}, trained ${tr.epochs_total} epochs on ${tr.device} (${tr.total_train_seconds.toFixed(1)}s). Checkpoint selected solely by lowest val loss (epoch ${tr.best_epoch}).`,
-    `<strong>Post-Hoc Statistical Audit:</strong> Temperature T* and Split Conformal quantiles q̂ (α=0.05, 0.10) fitted exclusively on val and evaluated ONCE on the untouched test split.`,
-  ];
-  const protoId = [
-    `<strong>Validasi Dataset:</strong> Seluruh ${ds.total_images.toLocaleString()} berkas EuroSAT RGB diverifikasi 64×64×3 RGB; hash MD5 dihitung per citra (${ds.duplicate_md5_groups} grup duplikat MD5 dikunci di satu split yang sama).`,
-    `<strong>Split Terstratifikasi (seed=${ds.seed}):</strong> ${ds.split_counts.train.toLocaleString()} train / ${ds.split_counts.val.toLocaleString()} val / ${ds.split_counts.test.toLocaleString()} test (${ds.split_strategy}). Nol tumpang tindih image_id, rel_path, maupun MD5.`,
-    `<strong>Baseline Klasik:</strong> ${summary.classical_features.feature_count} fitur deterministik (statistik RGB per kanal, rasio spektral RGB, histogram 8-bin, tekstur GLCM d=1,2). Scaler di-fit di train; hyperparameter dipilih di val.`,
-    `<strong>Fine-Tuning ResNet18:</strong> ImageNet1K_V1, ukuran ${tr.img_size}×${tr.img_size}, dilatih ${tr.epochs_total} epoch di ${tr.device} (${tr.total_train_seconds.toFixed(1)} detik). Checkpoint terbaik dipilih dari val loss terendah (epoch ${tr.best_epoch}).`,
-    `<strong>Audit Statistika Pasca-Latih:</strong> Suhu T* dan kuantil Split Conformal q̂ (α=0.05, 0.10) dihitung khusus di split val dan dievaluasi SEKALI di split test yang tidak tersentuh.`,
-  ];
+  const limListEl = document.getElementById('limitations-list');
+  if (limListEl) {
+    limListEl.innerHTML = [1, 2, 3].map((idx) => (
+      `<li><strong>${t(lang, `lim_${idx}_title`)}</strong> ${t(lang, `lim_${idx}_body`)}</li>`
+    )).join('');
+  }
 
-  const limEn = [
-    `<strong>Geographic Domain Shift (Not Valid for Indonesia):</strong> EuroSAT originates exclusively from European Sentinel-2 scenes (Helber et al., 2019). It cannot be assumed valid for Indonesian or tropical ecosystems (rice paddies, oil palm, monsoon cloud cover, tropical urban density).`,
-    `<strong>Not for Official Mapping:</strong> This is a reproducible research &amp; auditing portfolio project—never a substitute for official cadastral, forestry, agrarian, or environmental regulatory mapping.`,
-    `<strong>RGB-Only Spectral Limitation:</strong> Only 3 visible bands (R, G, B) at 64×64 px (~10 m/pixel, 640×640 m patch) are used. Missing NIR/SWIR bands reduce discrimination among visually similar crop and vegetation types.`,
-    `<strong>Synthetic Stress Tests:</strong> Fog/haze, brightness drop, and Gaussian noise approximate operational shifts mathematically; real atmospheric scattering, cloud shadows, and sensor artifacts are more complex.`,
-    `<strong>Single-Seed Evaluation &amp; Exchangeability:</strong> Split conformal guarantees rely on i.i.d./exchangeable data; under strong domain shift (see Stress Test S3–S4), empirical coverage can degrade.`,
-  ];
-  const limId = [
-    `<strong>Domain Geografis Eropa (Tidak Berlaku untuk Indonesia):</strong> EuroSAT berasal khusus dari lanskap Sentinel-2 Eropa (Helber dkk., 2019). Model tidak boleh dianggap valid untuk ekosistem Indonesia/tropis (sawah, sawit, tutupan awan monsun, kepadatan urban tropis).`,
-    `<strong>Bukan untuk Pemetaan Resmi:</strong> Ini adalah proyek riset &amp; audit portofolio—bukan pengganti peta resmi kadastral, kehutanan, agraria, atau keputusan regulasi tata ruang.`,
-    `<strong>Keterbatasan Kanal RGB:</strong> Hanya 3 kanal tampak (R, G, B) berukuran 64×64 px (~10 m/piksel) yang dipakai. Ketiadaan kanal NIR/SWIR membatasi pembedaan antara jenis tanaman dan vegetasi yang mirip secara visual.`,
-    `<strong>Stress Test Sintetik:</strong> Kabut/haze, penurunan kecerahan, dan noise Gaussian memodelkan degradasi secara matematis; hamburan atmosfer nyata, bayangan awan, dan artefak sensor jauh lebih kompleks.`,
-    `<strong>Evaluasi Satu Seed &amp; Asumsi Exchangeability:</strong> Jaminan Split Conformal mengasumsikan data dapat dipertukarkan; di bawah pergeseran distribusi berat (Stress Test S3–S4), coverage empiris dapat turun.`,
-  ];
+  const methListEl = document.getElementById('method-list');
+  if (methListEl) {
+    const items = [
+      t(lang, 'meth_1', {
+        total: fmtInt(ds.total_images),
+        w: ds.image_size[0],
+        h: ds.image_size[1],
+        train: fmtInt(ds.split_counts.train),
+        val: fmtInt(ds.split_counts.val),
+        test: fmtInt(ds.split_counts.test),
+        seed: ds.seed,
+        dup: ds.duplicate_md5_groups,
+      }),
+      t(lang, 'meth_2', { feats: summary.classical_features.feature_count }),
+      t(lang, 'meth_3', {
+        size: tr.img_size,
+        epochs: tr.epochs_total,
+        device: tr.device,
+        secs: fmtNum(tr.total_train_seconds, 1),
+        best: tr.best_epoch,
+      }),
+      t(lang, 'meth_4', {
+        temp: fmtNum(calConf.calibration.temperature, 4),
+        q05: fmtNum(conf.alphas['0.05'].q_hat, 4),
+        q10: fmtNum(conf.alphas['0.10'].q_hat, 4),
+      }),
+      t(lang, 'meth_5', {
+        ts: summary.generated_at_utc,
+        mb: fmtNum(summary.assets_budget.total_mb, 2),
+        maxMb: summary.assets_budget.max_mb.toFixed(0),
+      }),
+    ];
+    methListEl.innerHTML = items.map((s) => `<li>${s}</li>`).join('');
+  }
 
-  document.getElementById('method-list').innerHTML = (lang === 'id' ? protoId : protoEn).map((s) => `<li>${s}</li>`).join('');
-  document.getElementById('limitations-list').innerHTML = (lang === 'id' ? limId : limEn).map((s) => `<li>${s}</li>`).join('');
-  document.getElementById('footer-meta').textContent = `generated ${summary.generated_at_utc} · assets ${summary.assets_budget.total_mb.toFixed(2)} MB`;
+  const footerMeta = document.getElementById('footer-meta');
+  if (footerMeta) {
+    footerMeta.textContent = t(lang, 'footer_meta_fmt', {
+      date: String(summary.generated_at_utc).slice(0, 10),
+    });
+  }
 }
 
 function renderAll() {
   applyStaticI18n();
   if (!state.summary) return;
   renderOverview();
-  cmCtrl.render();
-  galleryCtrl.render();
+  if (cmCtrl) cmCtrl.render();
+  if (galleryCtrl) galleryCtrl.render();
   renderCalibrationAndConformal();
   renderStress();
   renderMethodology();
 }
 
 function bindEvents() {
-  document.getElementById('theme-toggle').addEventListener('click', () => {
-    applyTheme(theme === 'dark' ? 'light' : 'dark');
-  });
+  const langToggle = document.getElementById('lang-toggle');
+  if (langToggle) {
+    langToggle.addEventListener('click', () => {
+      lang = lang === 'en' ? 'id' : 'en';
+      try {
+        localStorage.setItem('eurosat-audit-lang', lang);
+      } catch (_) {}
+      renderAll();
+    });
+  }
 
-  document.getElementById('lang-toggle').addEventListener('click', () => {
-    lang = lang === 'en' ? 'id' : 'en';
-    try {
-      localStorage.setItem('eurosat-audit-lang', lang);
-    } catch (_) {}
-    renderAll();
-  });
+  const benchToggle = document.getElementById('bench-tech-toggle');
+  if (benchToggle) {
+    benchToggle.addEventListener('click', () => {
+      showTechCols = !showTechCols;
+      syncBenchTechToggle();
+    });
+  }
 
-  document.getElementById('per-class-model').addEventListener('change', (ev) => {
-    state.perClassModel = ev.target.value;
-    renderOverview();
-  });
+  const perClassSel = document.getElementById('per-class-model');
+  if (perClassSel) {
+    perClassSel.addEventListener('change', (ev) => {
+      state.perClassModel = ev.target.value;
+      renderOverview();
+    });
+  }
 
   document.querySelectorAll('#rel-mode-switch [data-mode]').forEach((btn) => {
     btn.addEventListener('click', () => {
       state.relMode = btn.dataset.mode;
-      document.querySelectorAll('#rel-mode-switch [data-mode]').forEach((b) => b.classList.toggle('is-active', b === btn));
+      document.querySelectorAll('#rel-mode-switch [data-mode]').forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle('is-active', active);
+        b.setAttribute('aria-pressed', String(active));
+      });
       renderCalibrationAndConformal();
     });
   });
@@ -291,7 +493,11 @@ function bindEvents() {
   document.querySelectorAll('#conf-alpha-switch [data-alpha]').forEach((btn) => {
     btn.addEventListener('click', () => {
       state.confAlpha = btn.dataset.alpha;
-      document.querySelectorAll('#conf-alpha-switch [data-alpha]').forEach((b) => b.classList.toggle('is-active', b === btn));
+      document.querySelectorAll('#conf-alpha-switch [data-alpha]').forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle('is-active', active);
+        b.setAttribute('aria-pressed', String(active));
+      });
       renderCalibrationAndConformal();
     });
   });
@@ -299,7 +505,11 @@ function bindEvents() {
   document.querySelectorAll('#stress-metric-switch [data-metric]').forEach((btn) => {
     btn.addEventListener('click', () => {
       state.stressMetric = btn.dataset.metric;
-      document.querySelectorAll('#stress-metric-switch [data-metric]').forEach((b) => b.classList.toggle('is-active', b === btn));
+      document.querySelectorAll('#stress-metric-switch [data-metric]').forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle('is-active', active);
+        b.setAttribute('aria-pressed', String(active));
+      });
       renderStress();
     });
   });
@@ -307,7 +517,11 @@ function bindEvents() {
   document.querySelectorAll('#stress-corr-switch [data-corr]').forEach((btn) => {
     btn.addEventListener('click', () => {
       state.stressCorr = btn.dataset.corr;
-      document.querySelectorAll('#stress-corr-switch [data-corr]').forEach((b) => b.classList.toggle('is-active', b === btn));
+      document.querySelectorAll('#stress-corr-switch [data-corr]').forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle('is-active', active);
+        b.setAttribute('aria-pressed', String(active));
+      });
       renderStress();
     });
   });
@@ -321,14 +535,16 @@ function bindEvents() {
 
   // Active section highlight in nav
   const navLinks = Array.from(document.querySelectorAll('.nav-link'));
-  const io = new IntersectionObserver((entries) => {
-    const vis = entries.filter((e) => e.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-    if (vis.length > 0) {
-      const id = `#${vis[0].target.id}`;
-      navLinks.forEach((lnk) => lnk.classList.toggle('is-active', lnk.getAttribute('href') === id));
-    }
-  }, { rootMargin: '-20% 0px -65% 0px', threshold: [0.1, 0.35] });
-  document.querySelectorAll('main > section[id]').forEach((sec) => io.observe(sec));
+  if (navLinks.length > 0 && 'IntersectionObserver' in window) {
+    const io = new IntersectionObserver((entries) => {
+      const vis = entries.filter((e) => e.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+      if (vis.length > 0) {
+        const id = `#${vis[0].target.id}`;
+        navLinks.forEach((lnk) => lnk.classList.toggle('is-active', lnk.getAttribute('href') === id));
+      }
+    }, { rootMargin: '-20% 0px -65% 0px', threshold: [0.1, 0.35] });
+    document.querySelectorAll('main > section[id]').forEach((sec) => io.observe(sec));
+  }
 }
 
 async function fetchJson(url) {
@@ -338,7 +554,6 @@ async function fetchJson(url) {
 }
 
 async function init() {
-  applyTheme(theme);
   applyStaticI18n();
   bindEvents();
   try {
@@ -365,8 +580,10 @@ async function init() {
     renderAll();
   } catch (err) {
     const errBox = document.getElementById('error-container');
-    errBox.hidden = false;
-    errBox.innerHTML = `<div class="error-banner"><strong>${t(lang, 'err_title')}</strong><p style="margin:6px 0 0;">${t(lang, 'err_body')} <span class="mono">(${String(err.message)})</span></p></div>`;
+    if (errBox) {
+      errBox.hidden = false;
+      errBox.innerHTML = `<div class="error-banner"><strong>${t(lang, 'err_title')}</strong><p style="margin:6px 0 0;">${t(lang, 'err_body')} <span class="mono">(${String(err.message)})</span></p></div>`;
+    }
   }
 }
 

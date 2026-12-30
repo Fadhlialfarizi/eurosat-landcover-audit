@@ -26,6 +26,7 @@ export function createConfusionMatrixController({
   }
 
   function renderInspector() {
+    if (!inspBodyEl) return;
     const lang = getLang();
     if (!selectedCell) {
       inspBodyEl.innerHTML = `<p class="empty-state">${t(lang, 'cm_pick_prompt')}</p>`;
@@ -52,11 +53,11 @@ export function createConfusionMatrixController({
           <div style="font-size:0.74rem;color:var(--ink-muted);margin-bottom:4px;">${t(lang, 'cm_examples')} (${matches.length})</div>
           <div class="cm-inspector-thumbs">
             ${matches.slice(0, 6).map((s) => `
-              <button type="button" class="mini-thumb-btn" data-open-sample="${s.image_id}">
+              <button type="button" class="mini-thumb-btn" data-open-sample="${s.image_id}" aria-label="${t(lang, 'hero_tile_aria', { cls: classLabel(cmData.class_labels, s.true_class, lang), conf: (s.confidence * 100).toFixed(0) })}">
                 <img src="${s.orig_url}" alt="${s.image_id}" loading="lazy" />
                 <span class="mini-thumb-cap">
                   <span>${s.image_id.split('_').pop()}</span>
-                  <span>${(s.confidence * 100).toFixed(0)}%</span>
+                  <span class="tabular">${(s.confidence * 100).toFixed(0)}%</span>
                 </span>
               </button>
             `).join('')}
@@ -68,11 +69,11 @@ export function createConfusionMatrixController({
       <div class="inspector-meta-grid" style="border-top:none;padding-top:0;">
         <div>
           <span class="meta-k">${t(lang, 'cm_true')}</span>
-          <span class="meta-v" style="color:var(--accent);">${classLabel(cmData.class_labels, tName, lang)}</span>
+          <span class="meta-v" style="color:var(--verify);">${classLabel(cmData.class_labels, tName, lang)}</span>
         </div>
         <div>
           <span class="meta-k">${t(lang, 'cm_pred')}</span>
-          <span class="meta-v" style="color:${isDiag ? 'var(--accent)' : 'var(--coral)'};">${classLabel(cmData.class_labels, pName, lang)}</span>
+          <span class="meta-v" style="color:${isDiag ? 'var(--verify)' : 'var(--signal)'};">${classLabel(cmData.class_labels, pName, lang)}</span>
         </div>
         <div>
           <span class="meta-k">${t(lang, 'cm_count')}</span>
@@ -83,27 +84,35 @@ export function createConfusionMatrixController({
           <span class="meta-v tabular">${pct.toFixed(2)}%</span>
         </div>
       </div>
-      <div style="font-size:0.78rem;color:var(--ink-faint);" class="mono">${model.label} · Acc ${(model.accuracy * 100).toFixed(2)}% · F1 ${(model.macro_f1 * 100).toFixed(2)}%</div>
+      <div style="font-size:0.78rem;color:var(--ink-faint);" class="mono">${t(lang, 'cm_model_stats', {
+        model: model.label,
+        acc: `${(model.accuracy * 100).toFixed(2)}%`,
+        f1: `${(model.macro_f1 * 100).toFixed(2)}%`,
+      })}</div>
       ${thumbsHtml}
     `;
 
     inspBodyEl.querySelectorAll('[data-open-sample]').forEach((btn) => {
       btn.addEventListener('click', () => {
         onSelectSample(btn.dataset.openSample);
-        document.getElementById('gallery').scrollIntoView({ behavior: 'smooth' });
+        const galleryEl = document.getElementById('gallery');
+        if (galleryEl) galleryEl.scrollIntoView({ behavior: 'smooth' });
       });
     });
   }
 
   function render() {
+    if (!switchEl || !pairsEl || !gridEl) return;
     const lang = getLang();
+
     // Model switcher
-    switchEl.innerHTML = Object.entries(cmData.models).map(([key, info]) => {
+    switchEl.innerHTML = Object.keys(cmData.models).map((key) => {
       const short = key === 'resnet18_calibrated' ? 'ResNet18'
         : key === 'lightgbm' ? 'LightGBM'
-          : key === 'random_forest' ? 'RF'
-            : 'LogReg';
-      return `<button type="button" class="seg-btn ${key === activeModel ? 'is-active' : ''}" data-cm-model="${key}">${short}</button>`;
+          : key === 'random_forest' ? t(lang, 'cm_model_rf')
+            : t(lang, 'cm_model_logreg');
+      const active = key === activeModel;
+      return `<button type="button" class="seg-btn ${active ? 'is-active' : ''}" aria-pressed="${active}" data-cm-model="${key}">${short}</button>`;
     }).join('');
 
     switchEl.querySelectorAll('[data-cm-model]').forEach((btn) => {
@@ -121,7 +130,7 @@ export function createConfusionMatrixController({
       const active = selectedCell && selectedCell.tIdx === pair.true_idx && selectedCell.pIdx === pair.pred_idx;
       const tLbl = classLabel(cmData.class_labels, pair.true_class, lang);
       const pLbl = classLabel(cmData.class_labels, pair.pred_class, lang);
-      return `<button type="button" class="chip-btn ${active ? 'is-active' : ''}" data-t="${pair.true_idx}" data-p="${pair.pred_idx}">${tLbl} → ${pLbl} (${pair.count})</button>`;
+      return `<button type="button" class="chip-btn ${active ? 'is-active' : ''}" aria-pressed="${active}" data-t="${pair.true_idx}" data-p="${pair.pred_idx}">${tLbl} → ${pLbl} (${pair.count})</button>`;
     }).join('');
 
     pairsEl.querySelectorAll('[data-t]').forEach((btn) => {
@@ -139,7 +148,7 @@ export function createConfusionMatrixController({
     }));
 
     const parts = [];
-    parts.push(`<div class="cm-corner">T \\ P</div>`);
+    parts.push(`<div class="cm-corner">${t(lang, 'cm_corner')}</div>`);
     cmData.classes.forEach((c) => {
       const lbl = classLabel(cmData.class_labels, c, lang);
       parts.push(`<div class="cm-col-head" title="${lbl}">${lbl}</div>`);
@@ -151,22 +160,25 @@ export function createConfusionMatrixController({
       row.forEach((val, pi) => {
         const isDiag = ti === pi;
         const isSel = selectedCell && selectedCell.tIdx === ti && selectedCell.pIdx === pi;
+        const pLbl = classLabel(cmData.class_labels, cmData.classes[pi], lang);
         let bg = '';
         let color = '';
         if (val > 0) {
           if (isDiag) {
-            const alpha = (0.18 + 0.68 * (val / maxDiag)).toFixed(3);
+            const ratio = val / maxDiag;
+            const alpha = (0.16 + 0.72 * ratio).toFixed(3);
             bg = `rgba(var(--cm-diag-base), ${alpha})`;
-            if (val / maxDiag > 0.55) color = '#ffffff';
+            color = ratio > 0.50 ? '#ffffff' : 'var(--ink)';
           } else {
-            const alpha = (0.20 + 0.72 * Math.sqrt(val / maxErr)).toFixed(3);
+            const ratio = Math.sqrt(val / maxErr);
+            const alpha = (0.18 + 0.72 * ratio).toFixed(3);
             bg = `rgba(var(--cm-err-base), ${alpha})`;
-            if (Math.sqrt(val / maxErr) > 0.55) color = '#ffffff';
+            color = ratio > 0.52 ? '#ffffff' : 'var(--ink)';
           }
         }
-        const styleAttr = val > 0 ? `style="background:${bg};${color ? `color:${color};` : ''}"` : '';
+        const styleAttr = val > 0 ? `style="background:${bg};color:${color};"` : '';
         parts.push(
-          `<button type="button" role="gridcell" class="cm-cell ${val === 0 ? 'is-zero' : ''} ${isSel ? 'is-selected' : ''}" data-r="${ti}" data-c="${pi}" ${styleAttr} aria-label="True ${rLbl}, Predicted ${classLabel(cmData.class_labels, cmData.classes[pi], lang)}: ${val}">${val}</button>`,
+          `<button type="button" role="gridcell" class="cm-cell ${val === 0 ? 'is-zero' : ''} ${isSel ? 'is-selected' : ''}" data-r="${ti}" data-c="${pi}" ${styleAttr} aria-label="${t(lang, 'cm_cell_aria', { trueLbl: rLbl, predLbl: pLbl, val })}">${val}</button>`,
         );
       });
     });
