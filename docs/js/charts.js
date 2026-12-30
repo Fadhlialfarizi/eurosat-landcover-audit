@@ -1,4 +1,4 @@
-// Crisp dependency-free SVG charts (Orbital Plate monochrome gray + focal signal tokens)
+// Crisp dependency-free SVG charts ("The Survey Plate" — zero gradients, shadows, or rounded bar bloat)
 
 import { wilsonCI } from './glossary.js';
 import { classLabel, t } from './i18n.js';
@@ -29,8 +29,9 @@ function appendChartHeader(svg, width, title, subtitle) {
       x: 2,
       y: 14,
       fill: 'var(--ink)',
-      'font-size': 11.4,
-      'font-weight': 700,
+      'font-size': 12.2,
+      'font-weight': 600,
+      'font-family': 'var(--font-serif)',
     }, title));
   }
   if (subtitle) {
@@ -38,7 +39,7 @@ function appendChartHeader(svg, width, title, subtitle) {
       x: 2,
       y: 28,
       fill: 'var(--ink-faint)',
-      'font-size': 9.6,
+      'font-size': 9.2,
       'font-family': 'var(--font-mono)',
     }, subtitle));
   }
@@ -52,7 +53,6 @@ function drawMarker(svg, shape, cx, cy, size, fill, stroke, strokeWidth = 1.4) {
       y: cy - half,
       width: size,
       height: size,
-      rx: 1,
       fill,
       stroke,
       'stroke-width': strokeWidth,
@@ -100,8 +100,8 @@ export function renderPerClassChart(container, perClass, classLabels, lang = 'en
   const w = 560;
   const rowH = 26;
   const padL = 186;
-  const padR = 50;
-  const padT = 40;
+  const padR = 52;
+  const padT = 42;
   const padB = 38;
   const h = padT + perClass.length * rowH + padB;
   const plotW = w - padL - padR;
@@ -135,7 +135,7 @@ export function renderPerClassChart(container, perClass, classLabels, lang = 'en
       x, y: h - padB + 14,
       'text-anchor': 'middle',
       fill: 'var(--ink-faint)',
-      'font-size': 10,
+      'font-size': 9.6,
       'font-family': 'var(--font-mono)',
     }, `${Math.round(tk * 100)}%`));
   }
@@ -144,7 +144,7 @@ export function renderPerClassChart(container, perClass, classLabels, lang = 'en
     x: padL + plotW / 2, y: h - 8,
     'text-anchor': 'middle',
     fill: 'var(--ink-muted)',
-    'font-size': 10.2,
+    'font-size': 10,
   }, t(lang, 'per_class_x_axis')));
 
   const lowErrorClasses = [];
@@ -160,17 +160,20 @@ export function renderPerClassChart(container, perClass, classLabels, lang = 'en
     const isLowErr = errCount > 0 && errCount < 10;
     if (isLowErr) lowErrorClasses.push(`${label} (k=${errCount})`);
 
+    const clsIdx = d.class_idx !== undefined ? d.class_idx : idx;
+    const clsColor = `var(--cls-${clsIdx})`;
+
     const tooltipParts = [
       t(lang, 'per_class_tooltip', {
         cls: label,
-        f1: `${(d.f1 * 100).toFixed(1)}%`,
-        prec: `${(d.precision * 100).toFixed(1)}%`,
-        rec: `${(d.recall * 100).toFixed(1)}%`,
+        f1: `${fmtDec(d.f1 * 100, 1, lang)}%`,
+        prec: `${fmtDec(d.precision * 100, 1, lang)}%`,
+        rec: `${fmtDec(d.recall * 100, 1, lang)}%`,
         n: support,
       }),
       t(lang, 'per_class_ci_tooltip', {
-        lo: (ci.low * 100).toFixed(1),
-        hi: (ci.high * 100).toFixed(1),
+        lo: fmtDec(ci.low * 100, 1, lang),
+        hi: fmtDec(ci.high * 100, 1, lang),
       }),
     ];
     if (isLowErr) tooltipParts.push(t(lang, 'per_class_low_n_flag', { k: errCount }));
@@ -186,53 +189,52 @@ export function renderPerClassChart(container, perClass, classLabels, lang = 'en
       'font-size': 10,
     }, rowLabelText));
 
-    // F1 bar: emerald when >=98%, calm monochrome gray otherwise
+    // Earth-toned flat F1 bar (sharp Survey Plate edges, paired with direct labels & CI markers)
     const xF1 = xOf(d.f1);
     grp.appendChild(el('rect', {
       x: padL, y: cy - 5,
       width: Math.max(2, xF1 - padL), height: 10,
-      rx: 2,
-      fill: d.f1 >= 0.98 ? 'var(--verify)' : 'var(--series-secondary)',
-      opacity: d.f1 >= 0.98 ? '0.88' : '0.78',
+      fill: clsColor,
+      opacity: '0.86',
     }));
 
-    // Wilson 95% CI whiskers around recall
+    // Wilson 95% CI whisker around recall
     const xCiLo = xOf(ci.low);
     const xCiHi = xOf(ci.high);
     grp.appendChild(el('line', {
       x1: xCiLo, x2: xCiHi, y1: cy, y2: cy,
-      stroke: 'var(--signal)',
-      'stroke-width': 1.35,
+      stroke: 'var(--ink)',
+      'stroke-width': 1.25,
       opacity: '0.78',
     }));
     grp.appendChild(el('line', {
       x1: xCiLo, x2: xCiLo, y1: cy - 3.5, y2: cy + 3.5,
-      stroke: 'var(--signal)',
-      'stroke-width': 1.2,
+      stroke: 'var(--ink)',
+      'stroke-width': 1.15,
       opacity: '0.78',
     }));
     grp.appendChild(el('line', {
       x1: xCiHi, x2: xCiHi, y1: cy - 3.5, y2: cy + 3.5,
-      stroke: 'var(--signal)',
-      'stroke-width': 1.2,
+      stroke: 'var(--ink)',
+      'stroke-width': 1.15,
       opacity: '0.78',
     }));
 
-    // Precision: solid charcoal dot
+    // Precision: solid ink dot
     grp.appendChild(el('circle', {
       cx: xOf(d.precision), cy,
       r: 3,
-      fill: 'var(--series-primary)',
+      fill: 'var(--ink)',
       stroke: 'var(--surface)',
       'stroke-width': 1,
     }));
 
-    // Recall: open vermilion ring marker (distinct shape + color)
+    // Recall: open survey-orange ring marker (shape + color redundancy)
     grp.appendChild(el('circle', {
       cx: xOf(d.recall), cy,
-      r: 3.3,
+      r: 3.4,
       fill: 'var(--surface)',
-      stroke: 'var(--signal)',
+      stroke: 'var(--signal-mark)',
       'stroke-width': 1.6,
     }));
 
@@ -241,9 +243,9 @@ export function renderPerClassChart(container, perClass, classLabels, lang = 'en
       x: w - 4, y: cy + 3.5,
       'text-anchor': 'end',
       fill: 'var(--ink)',
-      'font-size': 10,
+      'font-size': 9.8,
       'font-family': 'var(--font-mono)',
-    }, `${(d.f1 * 100).toFixed(1)}%`));
+    }, `${fmtDec(d.f1 * 100, 1, lang)}%`));
 
     svg.appendChild(grp);
   });
@@ -265,21 +267,21 @@ export function renderReliabilityChart(container, calData, mode = 'both', lang =
 
   const totalN = calData.test_after.reliability_bins.reduce((s, b) => s + (b.count || 0), 0);
   const topBin = calData.test_after.reliability_bins.find((b) => b.bin_upper === 1 || b.bin_upper >= 0.999);
-  const topShare = topBin && totalN > 0 ? ((topBin.count / totalN) * 100).toFixed(1) : null;
-  const findingTitle = topShare
+  const topShare = topBin && totalN > 0 ? ((topBin.count / totalN) * 100) : null;
+  const findingTitle = topShare !== null
     ? (lang === 'id'
       ? `${fmtDec(topShare, 1, lang)}% foto berada di rentang yakin teratas—sesuai kenyataan`
-      : `${topShare}% of photos sit in the top confidence bin—matching reality`)
+      : `${fmtDec(topShare, 1, lang)}% of photos sit in the top confidence bin—matching reality`)
     : t(lang, 'rel_finding');
   const scopeSub = lang === 'id'
     ? `n = ${fmtInt(totalN, lang)} foto uji Eropa baru · ${calData.test_after.reliability_bins.length} rentang`
     : `n = ${fmtInt(totalN, lang)} unseen European test photos · ${calData.test_after.reliability_bins.length} bins`;
 
   const w = 480;
-  const h = 332;
+  const h = 336;
   const padL = 52;
   const padR = 18;
-  const padT = 42;
+  const padT = 44;
   const padB = 42;
   const plotW = w - padL - padR;
   const plotH = h - padT - padB;
@@ -312,14 +314,14 @@ export function renderReliabilityChart(container, calData, mode = 'both', lang =
       x: padL - 7, y: y + 3.5,
       'text-anchor': 'end',
       fill: 'var(--ink-faint)',
-      'font-size': 10,
+      'font-size': 9.6,
       'font-family': 'var(--font-mono)',
     }, `${Math.round(tk * 100)}%`));
     svg.appendChild(el('text', {
       x, y: h - padB + 15,
       'text-anchor': 'middle',
       fill: 'var(--ink-faint)',
-      'font-size': 10,
+      'font-size': 9.6,
       'font-family': 'var(--font-mono)',
     }, `${Math.round(tk * 100)}%`));
   }
@@ -328,30 +330,15 @@ export function renderReliabilityChart(container, calData, mode = 'both', lang =
     x: padL + plotW / 2, y: h - 7,
     'text-anchor': 'middle',
     fill: 'var(--ink-muted)',
-    'font-size': 10.2,
+    'font-size': 10,
   }, t(lang, 'rel_x_axis')));
   svg.appendChild(el('text', {
     x: 13, y: padT + plotH / 2,
     'text-anchor': 'middle',
     fill: 'var(--ink-muted)',
-    'font-size': 10.2,
+    'font-size': 10,
     transform: `rotate(-90 13 ${padT + plotH / 2})`,
   }, t(lang, 'rel_y_axis')));
-
-  // Ideal diagonal
-  svg.appendChild(el('line', {
-    x1: xOf(0), y1: yOf(0), x2: xOf(1), y2: yOf(1),
-    stroke: 'var(--border-strong)',
-    'stroke-width': 1.6,
-    'stroke-dasharray': '2 4',
-  }));
-  svg.appendChild(el('text', {
-    x: xOf(0.28), y: yOf(0.32),
-    fill: 'var(--ink-faint)',
-    'font-size': 9.2,
-    'font-family': 'var(--font-mono)',
-    transform: `rotate(-29 ${xOf(0.28)} ${yOf(0.32)})`,
-  }, t(lang, 'rel_ideal')));
 
   // Density backdrop for active series
   const refBins = mode === 'before' ? calData.test_before.reliability_bins : calData.test_after.reliability_bins;
@@ -364,11 +351,40 @@ export function renderReliabilityChart(container, calData, mode = 'both', lang =
     const bw = Math.max(2, xOf(b.bin_upper) - xOf(b.bin_lower) - 2);
     densityGrp.appendChild(el('rect', {
       x: bx, y: yOf(0) - bh, width: bw, height: bh,
-      fill: 'var(--series-secondary)', opacity: '0.14',
-      class: 'rel-anim',
+      fill: 'var(--ink-faint)', opacity: '0.13',
     }));
   }
   svg.appendChild(densityGrp);
+
+  // Shaded calibration gap polygon between active curve and ideal diagonal (opacity 0.14)
+  const activeSeriesBins = mode === 'before' ? calData.test_before.reliability_bins : calData.test_after.reliability_bins;
+  const activePts = activeSeriesBins.filter((b) => b.count > 0 && b.avg_confidence !== null && b.avg_accuracy !== null);
+  if (activePts.length >= 2) {
+    const forward = activePts.map((b) => `${xOf(b.avg_confidence).toFixed(1)},${yOf(b.avg_accuracy).toFixed(1)}`);
+    const back = activePts.slice().reverse().map((b) => `${xOf(b.avg_confidence).toFixed(1)},${yOf(b.avg_confidence).toFixed(1)}`);
+    svg.appendChild(el('polygon', {
+      points: [...forward, ...back].join(' '),
+      fill: mode === 'before' ? 'var(--signal-mark)' : 'var(--field)',
+      'fill-opacity': '0.14',
+      stroke: 'none',
+    }));
+  }
+
+  // Ideal diagonal: thin dashed ink line
+  svg.appendChild(el('line', {
+    x1: xOf(0), y1: yOf(0), x2: xOf(1), y2: yOf(1),
+    stroke: 'var(--ink)',
+    'stroke-width': 1.2,
+    'stroke-dasharray': '3 3',
+    opacity: '0.72',
+  }));
+  svg.appendChild(el('text', {
+    x: xOf(0.24), y: yOf(0.29),
+    fill: 'var(--ink-faint)',
+    'font-size': 9.1,
+    'font-family': 'var(--font-mono)',
+    transform: `rotate(-31 ${xOf(0.24)} ${yOf(0.29)})`,
+  }, t(lang, 'rel_ideal')));
 
   function drawSeries(bins, color, { dashed = false, shape = 'circle', visible = true } = {}) {
     const g = el('g', {
@@ -379,7 +395,7 @@ export function renderReliabilityChart(container, calData, mode = 'both', lang =
     const pts = bins.filter((b) => b.count > 0 && b.avg_confidence !== null && b.avg_accuracy !== null);
     if (pts.length >= 2) {
       const dStr = pts.map((b, i) => `${i === 0 ? 'M' : 'L'} ${xOf(b.avg_confidence)} ${yOf(b.avg_accuracy)}`).join(' ');
-      const attrs = { d: dStr, fill: 'none', stroke: color, 'stroke-width': 2.2, class: 'rel-anim' };
+      const attrs = { d: dStr, fill: 'none', stroke: color, 'stroke-width': 2.1 };
       if (dashed) attrs['stroke-dasharray'] = '5 3';
       g.appendChild(el('path', attrs));
     }
@@ -388,67 +404,92 @@ export function renderReliabilityChart(container, calData, mode = 'both', lang =
       const cy = yOf(b.avg_accuracy);
       g.appendChild(el('line', {
         x1: cx, x2: cx, y1: cy, y2: yOf(b.avg_confidence),
-        stroke: color, 'stroke-width': 1, opacity: '0.4', class: 'rel-anim',
+        stroke: color, 'stroke-width': 0.9, opacity: '0.45',
       }));
-      const sz = Math.max(5.2, Math.min(11, 4.4 + Math.sqrt(b.count) * 0.14));
-      const marker = drawMarker(g, shape, cx, cy, sz, color, 'var(--surface)', 1.3);
-      marker.setAttribute('class', 'rel-anim');
+      const sz = Math.max(5.2, Math.min(10.5, 4.4 + Math.sqrt(b.count) * 0.13));
+      const marker = drawMarker(g, shape, cx, cy, sz, color, 'var(--surface)', 1.25);
       marker.appendChild(el('title', {}, t(lang, 'rel_bin_tooltip', {
-        lo: b.bin_lower.toFixed(2),
-        hi: b.bin_upper.toFixed(2),
+        lo: fmtDec(b.bin_lower, 2, lang),
+        hi: fmtDec(b.bin_upper, 2, lang),
         n: b.count,
-        conf: (b.avg_confidence * 100).toFixed(1),
-        acc: (b.avg_accuracy * 100).toFixed(1),
+        conf: fmtDec(b.avg_confidence * 100, 1, lang),
+        acc: fmtDec(b.avg_accuracy * 100, 1, lang),
       })));
     }
     svg.appendChild(g);
   }
 
-  drawSeries(calData.test_before.reliability_bins, 'var(--signal)', {
+  drawSeries(calData.test_before.reliability_bins, 'var(--signal-mark)', {
     dashed: true,
     shape: 'square',
     visible: mode === 'both' || mode === 'before',
   });
-  drawSeries(calData.test_after.reliability_bins, 'var(--verify)', {
+  drawSeries(calData.test_after.reliability_bins, 'var(--field)', {
     dashed: false,
     shape: 'circle',
     visible: mode === 'both' || mode === 'after',
   });
 
-  // Annotate the largest-gap bin for the active series
-  const activeBins = mode === 'before' ? calData.test_before.reliability_bins : calData.test_after.reliability_bins;
-  const nonEmpty = activeBins.filter((b) => b.count > 0 && b.avg_confidence !== null && b.avg_accuracy !== null);
-  if (nonEmpty.length > 0) {
-    const worstBin = nonEmpty.reduce((best, b) => {
+  // Direct callout annotation pointing to the biggest calibration gap bin
+  if (activePts.length > 0) {
+    const worstBin = activePts.reduce((best, b) => {
       const gapB = Math.abs(b.gap ?? (b.avg_confidence - b.avg_accuracy));
       const gapBest = Math.abs(best.gap ?? (best.avg_confidence - best.avg_accuracy));
       return gapB > gapBest ? b : best;
-    }, nonEmpty[0]);
-    const gapPct = (Math.abs(worstBin.gap ?? (worstBin.avg_confidence - worstBin.avg_accuracy)) * 100).toFixed(1);
+    }, activePts[0]);
+    const gapPp = fmtDec(Math.abs(worstBin.gap ?? (worstBin.avg_confidence - worstBin.avg_accuracy)) * 100, 1, lang);
+    const confStr = fmtDec(worstBin.avg_confidence * 100, 1, lang);
+    const accStr = fmtDec(worstBin.avg_accuracy * 100, 1, lang);
     const px = xOf(worstBin.avg_confidence);
     const py = yOf(worstBin.avg_accuracy);
     const annColor = mode === 'before' ? 'var(--signal)' : 'var(--ink)';
-    const labelTxt = lang === 'id'
-      ? `Selisih terbesar: ${fmtDec(gapPct, 1, lang)} pp (n=${worstBin.count})`
-      : `Largest gap: ${gapPct} pp (n=${worstBin.count})`;
-    const lx = Math.max(padL + 10, Math.min(w - padR - 172, px - 140));
-    const ly = Math.max(padT + 18, Math.min(h - padB - 18, py + 34));
+
+    const line1 = lang === 'id'
+      ? `Selisih maks: ${gapPp} pp (n=${worstBin.count})`
+      : `Max gap: ${gapPp} pp (n=${worstBin.count})`;
+    const line2 = lang === 'id'
+      ? `yakin ${confStr}% vs nyata ${accStr}%`
+      : `${confStr}% conf vs ${accStr}% acc`;
+
+    const boxW = 166;
+    const boxH = 31;
+    const lx = px > padL + plotW * 0.56
+      ? Math.max(padL + 6, px - boxW - 14)
+      : Math.min(w - padR - boxW - 4, px + 14);
+    const ly = py > h - padB - 58
+      ? Math.max(padT + 8, py - boxH - 18)
+      : Math.min(h - padB - boxH - 8, py + 22);
+
+    const anchorX = lx + (px > lx + boxW / 2 ? boxW : 0);
+    const anchorY = ly + (py > ly + boxH / 2 ? boxH : 0);
+
     const annGrp = el('g', { class: 'rel-anim' });
+    // Highlight ring on worst-gap point
+    annGrp.appendChild(el('circle', {
+      cx: px, cy: py, r: 7.5,
+      fill: 'none', stroke: annColor, 'stroke-width': 1.25,
+    }));
     annGrp.appendChild(el('line', {
-      x1: px, y1: py, x2: lx + 82, y2: ly - 10,
-      stroke: annColor, 'stroke-width': 1, 'stroke-dasharray': '2 2', opacity: '0.65',
+      x1: px, y1: py, x2: anchorX, y2: anchorY,
+      stroke: annColor, 'stroke-width': 1, 'stroke-dasharray': '2 2', opacity: '0.75',
     }));
     annGrp.appendChild(el('rect', {
-      x: lx - 4, y: ly - 11, width: 168, height: 16, rx: 3,
-      fill: 'var(--surface)', stroke: 'var(--border-strong)', 'stroke-width': 0.9, opacity: '0.94',
+      x: lx, y: ly, width: boxW, height: boxH,
+      fill: 'var(--surface)', stroke: annColor, 'stroke-width': 0.9,
     }));
     annGrp.appendChild(el('text', {
-      x: lx + 2, y: ly + 0.5,
+      x: lx + 6, y: ly + 12,
       fill: annColor,
-      'font-size': 8.7,
+      'font-size': 8.6,
       'font-family': 'var(--font-mono)',
       'font-weight': 600,
-    }, labelTxt));
+    }, line1));
+    annGrp.appendChild(el('text', {
+      x: lx + 6, y: ly + 24,
+      fill: 'var(--ink-muted)',
+      'font-size': 8.2,
+      'font-family': 'var(--font-mono)',
+    }, line2));
     svg.appendChild(annGrp);
   }
 
@@ -474,9 +515,9 @@ export function renderConformalCharts(sizeContainer, classContainer, alphaReport
   const maxC = Math.max(1, ...histEntries.map(([, c]) => c));
 
   const w1 = 440;
-  const h1 = 152;
+  const h1 = 154;
   const padL1 = 40;
-  const baseY1 = 114;
+  const baseY1 = 116;
   const svg1 = el('svg', { viewBox: `0 0 ${w1} ${h1}`, class: 'svg-chart', role: 'img', 'aria-label': titleSize });
   appendChartHeader(svg1, w1, confFinding, confScope);
 
@@ -505,7 +546,7 @@ export function renderConformalCharts(sizeContainer, classContainer, alphaReport
     const x = padL1 + 4 + idx * slotW;
     const bw = slotW - 14;
     const bh = (cnt / maxC) * 44;
-    const fill = k === '1' ? 'var(--verify)' : (k === '0' ? 'var(--signal)' : 'var(--series-primary)');
+    const fill = k === '1' ? 'var(--field)' : (k === '0' ? 'var(--signal-mark)' : 'var(--ink)');
     const xLbl = k === '0'
       ? t(lang, 'conf_size_0')
       : k === '1'
@@ -513,11 +554,11 @@ export function renderConformalCharts(sizeContainer, classContainer, alphaReport
         : t(lang, 'conf_size_multi', { k });
 
     const grp = el('g');
-    grp.appendChild(el('title', {}, `${xLbl} (|C| = ${k}): ${cnt} ${t(lang, 'conf_size_y_axis').toLowerCase()} (${((cnt / total) * 100).toFixed(1)}%)`));
+    grp.appendChild(el('title', {}, `${xLbl} (|C| = ${k}): ${cnt} ${t(lang, 'conf_size_y_axis').toLowerCase()} (${fmtDec((cnt / total) * 100, 1, lang)}%)`));
     grp.appendChild(el('rect', {
       x, y: baseY1 - bh,
       width: bw, height: Math.max(2, bh),
-      rx: 2, fill, opacity: cnt > 0 ? '0.88' : '0.28',
+      fill, opacity: cnt > 0 ? '0.88' : '0.28',
     }));
     grp.appendChild(el('text', {
       x: x + bw / 2, y: baseY1 - bh - 5,
@@ -525,7 +566,7 @@ export function renderConformalCharts(sizeContainer, classContainer, alphaReport
       fill: 'var(--ink)',
       'font-size': 9,
       'font-family': 'var(--font-mono)',
-    }, `${cnt} (${((cnt / total) * 100).toFixed(1)}%)`));
+    }, `${cnt} (${fmtDec((cnt / total) * 100, 1, lang)}%)`));
     grp.appendChild(el('text', {
       x: x + bw / 2, y: baseY1 + 14,
       'text-anchor': 'middle',
@@ -575,8 +616,8 @@ export function renderConformalCharts(sizeContainer, classContainer, alphaReport
   svg2.appendChild(el('line', {
     x1: tx, x2: tx, y1: padT - 4, y2: h2 - padB,
     stroke: 'var(--ink)',
-    'stroke-width': 1.4,
-    'stroke-dasharray': '4 3',
+    'stroke-width': 1.3,
+    'stroke-dasharray': '3 3',
   }));
 
   alphaReport.per_class.forEach((d, idx) => {
@@ -587,7 +628,7 @@ export function renderConformalCharts(sizeContainer, classContainer, alphaReport
     const grp = el('g');
     grp.appendChild(el('title', {}, t(lang, 'conf_bar_tooltip', {
       cls: lbl,
-      cov: (d.empirical_coverage * 100).toFixed(1),
+      cov: fmtDec(d.empirical_coverage * 100, 1, lang),
       n: d.count ?? '—',
     })));
     grp.appendChild(el('text', {
@@ -599,17 +640,16 @@ export function renderConformalCharts(sizeContainer, classContainer, alphaReport
     grp.appendChild(el('rect', {
       x: padL, y: cy - 4.5,
       width: Math.max(2, xOf(d.empirical_coverage) - padL), height: 9,
-      rx: 2,
-      fill: ok ? 'var(--verify)' : 'var(--signal)',
+      fill: ok ? 'var(--field)' : 'var(--signal-mark)',
       opacity: '0.86',
     }));
     grp.appendChild(el('text', {
       x: w2 - 2, y: cy + 3,
       'text-anchor': 'end',
       fill: 'var(--ink)',
-      'font-size': 9.4,
+      'font-size': 9.3,
       'font-family': 'var(--font-mono)',
-    }, `${(d.empirical_coverage * 100).toFixed(1)}%`));
+    }, `${fmtDec(d.empirical_coverage * 100, 1, lang)}%`));
     svg2.appendChild(grp);
   });
 
@@ -617,7 +657,7 @@ export function renderConformalCharts(sizeContainer, classContainer, alphaReport
     x: tx, y: h2 - 19,
     'text-anchor': 'middle',
     fill: 'var(--ink)',
-    'font-size': 9,
+    'font-size': 8.9,
     'font-family': 'var(--font-mono)',
   }, t(lang, 'conf_target_label', { pct: (alphaReport.target_coverage * 100).toFixed(0) })));
   svg2.appendChild(el('text', {
@@ -636,14 +676,15 @@ export function renderStressChart(
   lang = 'en',
   activeCorr = 'fog_haze',
   activeSeverity = 0,
+  onSelectPoint = null,
 ) {
   if (!container) return;
   container.innerHTML = '';
 
   const seriesMeta = [
-    { key: 'fog_haze', color: 'var(--series-primary)', dash: '', shape: 'circle', label: t(lang, 'corr_fog') },
-    { key: 'brightness_drop', color: 'var(--series-secondary)', dash: '6 3', shape: 'square', label: t(lang, 'corr_bright') },
-    { key: 'gaussian_noise', color: 'var(--signal)', dash: '', shape: 'diamond', label: t(lang, 'corr_noise') },
+    { key: 'fog_haze', color: 'var(--ink)', dash: '', shape: 'circle', label: t(lang, 'corr_fog') },
+    { key: 'brightness_drop', color: 'var(--ink-muted)', dash: '5 3', shape: 'square', label: t(lang, 'corr_bright') },
+    { key: 'gaussian_noise', color: 'var(--signal-mark)', dash: '', shape: 'diamond', label: t(lang, 'corr_noise') },
   ];
 
   const metricLabelMap = {
@@ -656,7 +697,7 @@ export function renderStressChart(
   const metricLabel = metricLabelMap[metricKey] || metricKey;
 
   const isPct = metricKey === 'accuracy' || metricKey === 'macro_f1' || metricKey === 'conformal_05_coverage' || metricKey === 'ece';
-  const yAxisUnit = isPct ? t(lang, 'stress_y_axis_pct') : t(lang, 'stress_y_axis_labels');
+  const showBelow50 = metricKey === 'accuracy' || metricKey === 'macro_f1' || metricKey === 'conformal_05_coverage';
   const scopeSub = lang === 'id'
     ? `n = ${fmtInt(stressData.n_test, lang)} foto uji Eropa baru · tingkat 0–4 · ${metricLabel}`
     : `n = ${fmtInt(stressData.n_test, lang)} unseen European test photos · severity 0–4 · ${metricLabel}`;
@@ -667,17 +708,38 @@ export function renderStressChart(
   if (metricKey === 'accuracy' && fogS1 !== undefined && noiseS1 !== undefined) {
     findingTitle = lang === 'id'
       ? `Di level 1 saja, noise turun ke ${fmtDec(noiseS1 * 100, 1, lang)}% (kabut masih ${fmtDec(fogS1 * 100, 1, lang)}%)`
-      : `At severity 1 alone, static noise drops accuracy to ${(noiseS1 * 100).toFixed(1)}% (fog: ${(fogS1 * 100).toFixed(1)}%)`;
+      : `At severity 1 alone, static noise drops accuracy to ${fmtDec(noiseS1 * 100, 1, lang)}% (fog: ${fmtDec(fogS1 * 100, 1, lang)}%)`;
   } else if (metricKey === 'ece') {
     const fogS4 = stressData.corruptions.fog_haze[4]?.ece;
     if (fogS4 !== undefined) {
       findingTitle = lang === 'id'
         ? `Model tetap terlalu yakin saat gagal (ECE kabut S4: ${fmtDec(fogS4 * 100, 1, lang)}%)`
-        : `Overconfidence spikes under failure (fog S4 ECE: ${(fogS4 * 100).toFixed(1)}%)`;
+        : `Overconfidence spikes under failure (fog S4 ECE: ${fmtDec(fogS4 * 100, 1, lang)}%)`;
     }
   }
 
+  // Finding header above the 3 small multiples
+  const header = document.createElement('div');
+  header.className = 'stress-chart-head';
+  const titleEl = document.createElement('div');
+  titleEl.className = 'stress-chart-finding';
+  titleEl.style.fontFamily = 'var(--font-serif)';
+  titleEl.style.fontWeight = '600';
+  titleEl.style.fontSize = '0.96rem';
+  titleEl.style.color = 'var(--ink)';
+  titleEl.textContent = findingTitle;
+  const subEl = document.createElement('div');
+  subEl.className = 'mono';
+  subEl.style.fontSize = '0.7rem';
+  subEl.style.color = 'var(--ink-faint)';
+  subEl.style.marginTop = '2px';
+  subEl.textContent = scopeSub;
+  header.append(titleEl, subEl);
+  container.appendChild(header);
+
+  // Common Y scale across all 3 small multiples
   const allVals = seriesMeta.flatMap((s) => stressData.corruptions[s.key].map((p) => p[metricKey]));
+  const cleanBaseline = stressData.corruptions.fog_haze[0]?.[metricKey];
   let yMin = 0;
   let yMax = Math.max(...allVals, isPct ? 1.0 : 2.0);
   if (metricKey === 'ece') {
@@ -688,164 +750,250 @@ export function renderStressChart(
     yMax = Math.min(10.0, Math.max(2.0, Math.ceil(Math.max(...allVals))));
   }
 
-  const w = 780;
-  const h = 312;
-  const padL = 62;
-  const padR = 30;
-  const padT = 44;
-  const padB = 44;
-  const plotW = w - padL - padR;
-  const plotH = h - padT - padB;
-  const xOf = (sev) => padL + (sev / 4) * plotW;
-  const yOf = (val) => padT + (1 - (val - yMin) / Math.max(1e-6, yMax - yMin)) * plotH;
+  const multiplesWrap = document.createElement('div');
+  multiplesWrap.className = 'stress-multiples';
+  multiplesWrap.style.marginTop = '10px';
 
-  const svg = el('svg', {
-    viewBox: `0 0 ${w} ${h}`,
-    class: 'svg-chart',
-    role: 'img',
-    'aria-label': t(lang, 'stress_aria', { metric: metricLabel }),
-  });
+  seriesMeta.forEach((s, panelIdx) => {
+    const pts = stressData.corruptions[s.key] || [];
+    const isActivePanel = s.key === activeCorr;
+    const panelW = 248;
+    const panelH = 216;
+    const padL = panelIdx === 0 ? 40 : 28;
+    const padR = 14;
+    const padT = 30;
+    const padB = 34;
+    const plotW = panelW - padL - padR;
+    const plotH = panelH - padT - padB;
+    const xOf = (sev) => padL + (sev / 4) * plotW;
+    const yOf = (val) => padT + (1 - (val - yMin) / Math.max(1e-6, yMax - yMin)) * plotH;
 
-  appendChartHeader(svg, w, findingTitle, scopeSub);
+    const panel = document.createElement('div');
+    panel.className = `stress-multiple-panel${isActivePanel ? ' is-active' : ''}`;
 
-  const nTicks = 5;
-  for (let i = 0; i <= nTicks; i++) {
-    const val = yMin + (i / nTicks) * (yMax - yMin);
-    const y = yOf(val);
-    svg.appendChild(el('line', {
-      x1: padL, x2: w - padR, y1: y, y2: y,
-      stroke: i === 0 ? 'var(--chart-axis)' : 'var(--chart-grid)',
-      'stroke-width': 1,
-    }));
-    const txt = isPct ? `${(val * 100).toFixed(0)}%` : val.toFixed(1);
+    const svg = el('svg', {
+      viewBox: `0 0 ${panelW} ${panelH}`,
+      class: 'svg-chart stress-multiple-svg',
+      role: 'group',
+      'aria-label': `${s.label} — ${t(lang, 'stress_aria', { metric: metricLabel })}`,
+    });
+
+    // Panel label (direct title, sans)
     svg.appendChild(el('text', {
-      x: padL - 8, y: y + 3.5,
-      'text-anchor': 'end',
-      fill: 'var(--ink-faint)',
-      'font-size': 10,
-      'font-family': 'var(--font-mono)',
-    }, txt));
-  }
+      x: padL, y: 15,
+      fill: isActivePanel ? 'var(--ink)' : 'var(--ink-muted)',
+      'font-size': 10.6,
+      'font-weight': isActivePanel ? 700 : 600,
+    }, s.label));
 
-  for (let s = 0; s <= 4; s++) {
-    const x = xOf(s);
+    // Current value readout for active severity on top-right of panel
+    const sevPt = pts.find((p) => p.severity === activeSeverity);
+    if (sevPt) {
+      const readoutVal = isPct
+        ? `${fmtDec(sevPt[metricKey] * 100, 1, lang)}%`
+        : fmtDec(sevPt[metricKey], 2, lang);
+      svg.appendChild(el('text', {
+        x: panelW - padR, y: 15,
+        'text-anchor': 'end',
+        fill: isActivePanel ? s.color : 'var(--ink-faint)',
+        'font-size': 9.4,
+        'font-family': 'var(--font-mono)',
+        'font-weight': isActivePanel ? 600 : 400,
+      }, `${sevPt.severity === 0 ? 'S0' : `S${sevPt.severity}`}: ${readoutVal}`));
+    }
+
+    // Shared horizontal gridlines & Y-axis ticks (full contrast on left panel, quiet on siblings)
+    const tickFracs = [0, 0.25, 0.5, 0.75, 1];
+    tickFracs.forEach((f) => {
+      const val = yMin + f * (yMax - yMin);
+      const y = yOf(val);
+      svg.appendChild(el('line', {
+        x1: padL, x2: panelW - padR, y1: y, y2: y,
+        stroke: f === 0 ? 'var(--chart-axis)' : 'var(--chart-grid)',
+        'stroke-width': 1,
+      }));
+      const txt = isPct ? `${Math.round(val * 100)}%` : fmtDec(val, 1, lang);
+      svg.appendChild(el('text', {
+        x: padL - 5, y: y + 3,
+        'text-anchor': 'end',
+        fill: 'var(--ink-faint)',
+        'font-size': panelIdx === 0 ? 8.8 : 7.6,
+        opacity: panelIdx === 0 ? '1' : '0.62',
+        'font-family': 'var(--font-mono)',
+      }, txt));
+    });
+
+    // Vertical severity gridlines + X-axis labels
+    for (let sv = 0; sv <= 4; sv++) {
+      const x = xOf(sv);
+      svg.appendChild(el('line', {
+        x1: x, x2: x, y1: padT, y2: panelH - padB,
+        stroke: sv === 0 ? 'var(--chart-axis)' : 'var(--chart-grid)',
+        'stroke-width': 1,
+      }));
+      svg.appendChild(el('text', {
+        x, y: panelH - padB + 13,
+        'text-anchor': 'middle',
+        fill: sv === activeSeverity ? 'var(--ink)' : 'var(--ink-faint)',
+        'font-weight': sv === activeSeverity ? 700 : 400,
+        'font-size': 8.9,
+        'font-family': 'var(--font-mono)',
+      }, sv === 0 ? 'S0' : `S${sv}`));
+    }
+
+    // Fine dotted clean baseline (S0) reference across all 3 panels
+    if (cleanBaseline !== undefined && Number.isFinite(cleanBaseline)) {
+      const by = yOf(cleanBaseline);
+      svg.appendChild(el('line', {
+        x1: padL, x2: panelW - padR, y1: by, y2: by,
+        stroke: 'var(--ink-muted)',
+        'stroke-width': 1,
+        'stroke-dasharray': '2 3',
+        opacity: '0.72',
+      }));
+      const baseVal = isPct
+        ? `${fmtDec(cleanBaseline * 100, 1, lang)}%`
+        : fmtDec(cleanBaseline, 2, lang);
+      const baseLabelY = by - 4 >= padT - 1 ? by - 4 : by + 10;
+      svg.appendChild(el('text', {
+        x: panelW - padR, y: baseLabelY,
+        'text-anchor': 'end',
+        fill: 'var(--ink-muted)',
+        'font-size': 7.8,
+        'font-family': 'var(--font-mono)',
+      }, t(lang, 'stress_baseline_ref', { val: baseVal })));
+    }
+
+    // 95% target reference for conformal coverage
+    if (metricKey === 'conformal_05_coverage') {
+      const ty = yOf(0.95);
+      svg.appendChild(el('line', {
+        x1: padL, x2: panelW - padR, y1: ty, y2: ty,
+        stroke: 'var(--field)',
+        'stroke-width': 1.1,
+        'stroke-dasharray': '4 3',
+      }));
+    }
+
+    // Live vertical hairline at activeSeverity synced with #stress-slider
+    const guideX = xOf(Math.max(0, Math.min(4, activeSeverity)));
     svg.appendChild(el('line', {
-      x1: x, x2: x, y1: padT, y2: h - padB,
-      stroke: s === 0 ? 'var(--chart-axis)' : 'var(--chart-grid)',
-      'stroke-width': 1,
+      x1: guideX, x2: guideX, y1: padT, y2: panelH - padB,
+      stroke: isActivePanel ? 'var(--ink)' : 'var(--ink-faint)',
+      'stroke-width': isActivePanel ? 1.4 : 1,
+      'stroke-dasharray': '3 3',
+      opacity: isActivePanel ? '0.8' : '0.45',
     }));
-    const lbl = s === 0 ? t(lang, 'sev_clean') : `S${s}`;
-    svg.appendChild(el('text', {
-      x, y: h - padB + 16,
-      'text-anchor': 'middle',
-      fill: s === activeSeverity ? 'var(--ink)' : 'var(--ink-muted)',
-      'font-weight': s === activeSeverity ? 700 : 400,
-      'font-size': 10,
-      'font-family': 'var(--font-mono)',
-    }, lbl));
-  }
 
-  // Axis unit labels
-  svg.appendChild(el('text', {
-    x: padL + plotW / 2, y: h - 7,
-    'text-anchor': 'middle',
-    fill: 'var(--ink-muted)',
-    'font-size': 10.5,
-  }, t(lang, 'stress_x_axis')));
-  svg.appendChild(el('text', {
-    x: 15, y: padT + plotH / 2,
-    'text-anchor': 'middle',
-    fill: 'var(--ink-muted)',
-    'font-size': 10.5,
-    transform: `rotate(-90 15 ${padT + plotH / 2})`,
-  }, yAxisUnit));
+    // Series line path
+    if (pts.length >= 2) {
+      const dStr = pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${xOf(p.severity)} ${yOf(p[metricKey])}`).join(' ');
+      const pathAttrs = {
+        d: dStr,
+        fill: 'none',
+        stroke: s.color,
+        'stroke-width': isActivePanel ? 2.4 : 1.75,
+        opacity: isActivePanel ? '1' : '0.78',
+      };
+      if (s.dash) pathAttrs['stroke-dasharray'] = s.dash;
+      svg.appendChild(el('path', pathAttrs));
+    }
 
-  // Live vertical dashed guide line at activeSeverity
-  const guideX = xOf(Math.max(0, Math.min(4, activeSeverity)));
-  svg.appendChild(el('line', {
-    x1: guideX, x2: guideX, y1: padT, y2: h - padB,
-    stroke: 'var(--ink)',
-    'stroke-width': 1.5,
-    'stroke-dasharray': '4 3',
-    opacity: '0.68',
-  }));
+    // Annotate first severity point strictly < 50% (computed from stressData)
+    if (showBelow50) {
+      const belowPt = pts.find((p) => p[metricKey] < 0.5);
+      if (belowPt) {
+        const bx = xOf(belowPt.severity);
+        const by = yOf(belowPt[metricKey]);
+        const noteText = t(lang, 'weather_below_50', { s: belowPt.severity });
+        const placeRight = belowPt.severity <= 2;
+        const tx = placeRight ? bx + 6 : bx - 8;
+        const ty = placeRight
+          ? Math.max(padT + 14, by - 15)
+          : Math.min(panelH - padB - 7, by + 16);
+        svg.appendChild(el('line', {
+          x1: bx, y1: by, x2: bx, y2: panelH - padB,
+          stroke: 'var(--signal-mark)',
+          'stroke-width': 0.9,
+          'stroke-dasharray': '1.5 2',
+          opacity: '0.65',
+        }));
+        svg.appendChild(el('text', {
+          x: tx, y: ty,
+          'text-anchor': placeRight ? 'start' : 'end',
+          fill: 'var(--signal)',
+          'font-size': 7.9,
+          'font-family': 'var(--font-mono)',
+          'font-weight': 600,
+          'paint-order': 'stroke fill',
+          stroke: 'var(--paper)',
+          'stroke-width': 3.2,
+          'stroke-linejoin': 'round',
+        }, noteText));
+      }
+    }
 
-  if (metricKey === 'conformal_05_coverage') {
-    const ty = yOf(0.95);
-    svg.appendChild(el('line', {
-      x1: padL, x2: w - padR, y1: ty, y2: ty,
-      stroke: 'var(--verify)',
-      'stroke-width': 1.3,
-      'stroke-dasharray': '4 4',
-    }));
-    svg.appendChild(el('text', {
-      x: w - padR - 4, y: ty - 4,
-      'text-anchor': 'end',
-      fill: 'var(--verify)',
-      'font-size': 9.5,
-      'font-family': 'var(--font-mono)',
-    }, t(lang, 'stress_target_label')));
-  }
-
-  for (const s of seriesMeta) {
-    const pts = stressData.corruptions[s.key];
-    const dStr = pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${xOf(p.severity)} ${yOf(p[metricKey])}`).join(' ');
-    const pathAttrs = { d: dStr, fill: 'none', stroke: s.color, 'stroke-width': s.key === activeCorr ? 2.8 : 2.0, opacity: s.key === activeCorr ? '1' : '0.78' };
-    if (s.dash) pathAttrs['stroke-dasharray'] = s.dash;
-    svg.appendChild(el('path', pathAttrs));
-
-    for (const p of pts) {
+    // Points + accessible click-to-jump targets
+    pts.forEach((p) => {
       const cx = xOf(p.severity);
       const cy = yOf(p[metricKey]);
-      const marker = drawMarker(svg, s.shape, cx, cy, 8, s.color, 'var(--surface)', 1.5);
-      const valTxt = isPct ? `${(p[metricKey] * 100).toFixed(2)}%` : p[metricKey].toFixed(2);
+      const valTxt = isPct ? `${fmtDec(p[metricKey] * 100, 2, lang)}%` : fmtDec(p[metricKey], 2, lang);
       const sevLbl = p.severity === 0 ? t(lang, 'sev_clean') : `S${p.severity}`;
       const paramLbl = p.severity === 0 ? t(lang, 'stress_clean_param') : p.param_label;
-      marker.appendChild(el('title', {}, t(lang, 'stress_pt_tooltip', {
+      const tip = t(lang, 'stress_pt_tooltip', {
         corr: s.label,
         sev: sevLbl,
         param: paramLbl,
         val: valTxt,
-      })));
+      });
+
+      const isActivePt = isActivePanel && p.severity === activeSeverity;
+      if (isActivePt) {
+        svg.appendChild(el('circle', {
+          cx, cy, r: 8.5,
+          fill: 'var(--surface)',
+          'fill-opacity': '0.9',
+          stroke: 'var(--ink)',
+          'stroke-width': 2,
+        }));
+      }
+
+      const ptGrp = el('g', {
+        style: typeof onSelectPoint === 'function' ? 'cursor:pointer;' : '',
+        ...(typeof onSelectPoint === 'function'
+          ? { role: 'button', tabindex: '0', 'aria-label': tip }
+          : {}),
+      });
+      ptGrp.appendChild(el('title', {}, tip));
+      drawMarker(ptGrp, s.shape, cx, cy, isActivePt ? 7.5 : 6.4, s.color, 'var(--surface)', 1.3);
+      ptGrp.appendChild(el('circle', { cx, cy, r: 12, fill: 'transparent' }));
+
+      if (typeof onSelectPoint === 'function') {
+        const trigger = () => onSelectPoint(s.key, p.severity);
+        ptGrp.addEventListener('click', trigger);
+        ptGrp.addEventListener('keydown', (ev) => {
+          if (ev.key === 'Enter' || ev.key === ' ') {
+            ev.preventDefault();
+            trigger();
+          }
+        });
+      }
+      svg.appendChild(ptGrp);
+    });
+
+    // Bottom axis caption on middle panel only (desktop) / subtle hint
+    if (panelIdx === 1) {
+      svg.appendChild(el('text', {
+        x: padL + plotW / 2, y: panelH - 6,
+        'text-anchor': 'middle',
+        fill: 'var(--ink-muted)',
+        'font-size': 8.8,
+      }, t(lang, 'stress_x_axis')));
     }
-  }
 
-  // Bold active ring marker on (activeCorr, activeSeverity)
-  const activeSeriesMeta = seriesMeta.find((s) => s.key === activeCorr) || seriesMeta[0];
-  const activePt = (stressData.corruptions[activeSeriesMeta.key] || []).find((p) => p.severity === activeSeverity);
-  if (activePt) {
-    const ax = xOf(activePt.severity);
-    const ay = yOf(activePt[metricKey]);
-    svg.appendChild(el('circle', {
-      cx: ax, cy: ay, r: 9.5,
-      fill: 'var(--surface)',
-      'fill-opacity': '0.88',
-      stroke: 'var(--ink)',
-      'stroke-width': 2.2,
-    }));
-    drawMarker(svg, activeSeriesMeta.shape, ax, ay, 8.5, activeSeriesMeta.color, 'var(--surface)', 1.4);
+    panel.appendChild(svg);
+    multiplesWrap.appendChild(panel);
+  });
 
-    const activeValTxt = isPct
-      ? `${fmtDec(activePt[metricKey] * 100, 1, lang)}%`
-      : fmtDec(activePt[metricKey], 2, lang);
-    const sevTxt = activePt.severity === 0 ? t(lang, 'sev_clean') : `S${activePt.severity}`;
-    const pillTxt = `${sevTxt}: ${activeValTxt}`;
-    const pillW = Math.max(66, pillTxt.length * 6.4 + 14);
-    const pillX = Math.max(padL + 4, Math.min(w - padR - pillW - 4, ax - pillW / 2));
-    const pillY = ay - 28 >= padT + 2 ? ay - 26 : ay + 14;
-    svg.appendChild(el('rect', {
-      x: pillX, y: pillY, width: pillW, height: 17, rx: 3,
-      fill: 'var(--control-active)', opacity: '0.94',
-    }));
-    svg.appendChild(el('text', {
-      x: pillX + pillW / 2, y: pillY + 11.8,
-      'text-anchor': 'middle',
-      fill: 'var(--control-active-ink)',
-      'font-size': 9.4,
-      'font-family': 'var(--font-mono)',
-      'font-weight': 600,
-    }, pillTxt));
-  }
-
-  container.appendChild(svg);
+  container.appendChild(multiplesWrap);
 }

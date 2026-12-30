@@ -1,72 +1,140 @@
-/* EuroSAT Land-Cover Audit — "Orbital Plate" Design Tokens (Single Monochrome-Gray Theme) */
+/* EuroSAT Land-Cover Audit — "The Survey Plate" Design Tokens
+   Light Warm Paper (default) + Dark Forest Ink via html[data-theme="dark"]
+   Flat archival hairline system — zero drop shadows, zero glassmorphism. */
 
-:root {
-  /* Architectural monochrome-gray canvas & matte surfaces */
-  --bg: #ECEEEF;
-  --surface: #F6F7F8;
-  --surface-recessed: #E2E5E8;
-  --surface-hover: #D7DBE0;
-  --bg-glass: rgba(246, 247, 248, 0.92);
+:root,
+html[data-theme="light"] {
+  color-scheme: light;
 
-  /* Crisp hairline rules */
-  --border: #D0D5DC;
-  --border-strong: #A6B0BC;
+  /* Warm archival paper canvas & matte surfaces */
+  --paper: #F3F0E8;
+  --surface: #FAF8F3;
+  --surface-recessed: #EAE5D9;
+  --surface-hover: #E2DCCD;
 
-  /* Ink hierarchy (WCAG AA/AAA verified on --surface and --bg) */
-  --ink: #181B1F;            /* 16.3:1 on --surface, 15.0:1 on --bg */
-  --ink-muted: #4A525B;      /* 7.4:1 on --surface, 6.8:1 on --bg */
-  --ink-faint: #58616B;      /* 5.9:1 on --surface, 5.4:1 on --bg */
+  /* Crisp 1px hairline rules */
+  --border: #D9D2C4;
+  --border-strong: #B4AB99;
 
-  /* Braun charcoal active control state */
-  --control-active: #1F2429;
-  --control-active-ink: #F6F7F8; /* 14.4:1 */
+  /* Ink hierarchy (WCAG AA >= 4.5:1 verified on both --paper and --surface) */
+  --ink: #14231C;            /* Deep forest green-black */
+  --ink-muted: #3F5047;
+  --ink-faint: #55665D;
 
-  /* Strict focal accents (<5% canvas area) */
-  --verify: #0B6B53;         /* Verified Emerald: 6.0:1 on --surface, 5.6:1 on --bg */
-  --verify-soft: rgba(11, 107, 83, 0.10);
-  --signal: #B93418;         /* Signal Vermilion: 5.5:1 on --surface, 5.1:1 on --bg */
-  --signal-soft: rgba(185, 52, 24, 0.09);
+  /* Restrained editorial accents */
+  --signal: #B93B14;         /* Survey orange-red for text (>= 4.9:1 on --paper & --surface) */
+  --signal-mark: #D2491F;    /* For chart marks, ticks, and borders */
+  --signal-soft: rgba(210, 73, 31, 0.10);
 
-  /* Neutral data-series tokens */
-  --series-primary: #181B1F;
-  --series-secondary: #58616B;
+  --field: #2F6B4F;          /* Muted field green, sparing accent */
+  --field-soft: rgba(47, 107, 79, 0.10);
 
   /* Confusion matrix & SVG chart coordinate primitives */
-  --cm-diag-base: 11, 107, 83;
-  --cm-err-base: 185, 52, 24;
-  --chart-grid: rgba(24, 27, 31, 0.09);
-  --chart-axis: rgba(24, 27, 31, 0.28);
+  --cm-diag-base: 47, 107, 79;
+  --cm-err-base: 210, 73, 31;
+  --chart-grid: rgba(20, 35, 28, 0.10);
+  --chart-axis: rgba(20, 35, 28, 0.34);
 
-  /* Compatibility aliases (mapped strictly into Orbital Plate palette) */
+  /* 10-class CVD-safe earth-toned land-cover palette */
+  --cls-0: #B88B3B;          /* AnnualCrop */
+  --cls-1: #2A5C45;          /* Forest */
+  --cls-2: #6E8F5E;          /* HerbaceousVegetation */
+  --cls-3: #6C6F72;          /* Highway */
+  --cls-4: #7E687B;          /* Industrial */
+  --cls-5: #8E9747;          /* Pasture */
+  --cls-6: #B86A42;          /* PermanentCrop */
+  --cls-7: #A8544E;          /* Residential */
+  --cls-8: #367A8A;          /* River */
+  --cls-9: #285570;          /* SeaLake */
+
+  /* Clean core aliases */
+  --bg: var(--paper);
+  --verify: var(--field);
+  --verify-soft: var(--field-soft);
+  --series-primary: var(--ink);
+  --series-secondary: var(--ink-faint);
+  --control-active: var(--ink);
+  --control-active-ink: var(--surface);
+
+  /* Compatibility aliases */
   --bg-elev: var(--surface);
   --bg-elev-2: var(--surface-recessed);
-  --accent: var(--verify);
-  --accent-soft: var(--verify-soft);
-  --accent-ink: #F6F7F8;
+  --accent: var(--field);
+  --accent-soft: var(--field-soft);
+  --accent-ink: var(--surface);
   --amber: var(--signal);
   --amber-soft: var(--signal-soft);
   --coral: var(--signal);
   --coral-soft: var(--signal-soft);
-  --slate-blue: var(--series-secondary);
-  --slate-blue-soft: rgba(88, 97, 107, 0.12);
+  --slate-blue: var(--ink-faint);
+  --slate-blue-soft: rgba(85, 102, 93, 0.12);
 
-  /* Typography — local system stacks, zero external CDNs */
-  --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
-  --font-mono: "JetBrains Mono", "Cascadia Code", ui-monospace, SFMono-Regular, Consolas, monospace;
+  /* Typography — EXACTLY 3 editorial roles */
+  --font-serif: "Newsreader", Georgia, "Times New Roman", serif;
+  --font-sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
 
-  /* Strict 8px spatial rhythm */
+  /* Editorial spatial rhythm */
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
   --space-4: 16px;
+  --space-5: 20px;
   --space-6: 24px;
   --space-8: 32px;
   --space-10: 48px;
-  --space-12: 64px;
+  --space-12: 72px;
+  --space-14: 112px;
 
-  /* Sharp instrument geometry */
-  --radius-sm: 4px;
-  --radius-md: 6px;
-  --nav-h: 54px;
-  --max-w: 1240px;
+  /* Architectural flat geometry */
+  --radius-none: 0px;
+  --radius-sm: 2px;
+  --radius-md: 2px;
+  --nav-h: 52px;
+  --max-w: 1280px;
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Deep forest survey ink canvas */
+  --paper: #101A15;
+  --surface: #16231C;
+  --surface-recessed: #1D2C24;
+  --surface-hover: #24362C;
+
+  /* Hairline rules */
+  --border: #2A3B32;
+  --border-strong: #465B50;
+
+  /* Ink hierarchy (WCAG AA/AAA on #101A15 and #16231C) */
+  --ink: #F0ECE2;
+  --ink-muted: #C2C8BE;
+  --ink-faint: #98A39B;
+
+  /* Accents */
+  --signal: #E66B45;
+  --signal-mark: #E66B45;
+  --signal-soft: rgba(230, 107, 69, 0.14);
+
+  --field: #63B08A;
+  --field-soft: rgba(99, 176, 138, 0.14);
+
+  /* Confusion matrix & SVG chart coordinate primitives */
+  --cm-diag-base: 99, 176, 138;
+  --cm-err-base: 230, 107, 69;
+  --chart-grid: rgba(240, 236, 226, 0.10);
+  --chart-axis: rgba(240, 236, 226, 0.34);
+
+  /* Dark-readable 10-class earth-toned palette (>= 3:1 graphics contrast on #16231C) */
+  --cls-0: #D4A95A;          /* AnnualCrop */
+  --cls-1: #5AA37E;          /* Forest */
+  --cls-2: #8FB37B;          /* HerbaceousVegetation */
+  --cls-3: #9A9FA3;          /* Highway */
+  --cls-4: #B094AC;          /* Industrial */
+  --cls-5: #AFB968;          /* Pasture */
+  --cls-6: #D6885E;          /* PermanentCrop */
+  --cls-7: #CC7872;          /* Residential */
+  --cls-8: #5EA6B8;          /* River */
+  --cls-9: #5489AB;          /* SeaLake */
 }

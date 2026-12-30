@@ -243,37 +243,64 @@ export function createConfusionMatrixController({
         if (val > 0) {
           if (isDiag) {
             const ratio = val / maxDiag;
-            const alpha = (0.08 + 0.16 * ratio).toFixed(3);
+            const alpha = (0.08 + 0.08 * ratio).toFixed(3);
             bg = `rgba(var(--cm-diag-base), ${alpha})`;
             color = 'var(--ink-muted)';
           } else {
             const ratio = Math.sqrt(val / maxErr);
-            const alpha = (0.20 + 0.72 * ratio).toFixed(3);
+            const alpha = (0.18 + 0.68 * ratio).toFixed(3);
             bg = `rgba(var(--cm-err-base), ${alpha})`;
-            color = ratio > 0.50 ? '#ffffff' : 'var(--ink)';
+            color = ratio > 0.48 ? '#FAF8F3' : 'var(--ink)';
           }
         }
-        const styleAttr = val > 0 ? `style="background:${bg};color:${color};"` : '';
+        const styleParts = [];
+        if (val > 0) styleParts.push(`background:${bg};color:${color};`);
+        if (isSel) styleParts.push('outline:2px solid var(--ink);outline-offset:-2px;z-index:2;');
+        const styleAttr = styleParts.length > 0 ? `style="${styleParts.join('')}"` : '';
         const classes = [
           'cm-cell',
           val === 0 ? 'is-zero' : '',
           isDiag ? 'is-diag' : (val > 0 ? 'is-error' : ''),
           isSel ? 'is-selected' : '',
         ].filter(Boolean).join(' ');
-        const cellTxt = val === 0 ? '·' : String(val);
+        const cellTxt = val === 0 ? '' : String(val);
         parts.push(
-          `<button type="button" role="gridcell" class="${classes}" data-r="${ti}" data-c="${pi}" ${styleAttr} aria-label="${escHtml(t(lang, 'cm_cell_aria', { trueLbl: rLbl, predLbl: pLbl, val }))}">${cellTxt}</button>`,
+          `<button type="button" role="gridcell" tabindex="${isSel ? '0' : '-1'}" class="${classes}" data-r="${ti}" data-c="${pi}" ${styleAttr} aria-selected="${isSel}" aria-label="${escHtml(t(lang, 'cm_cell_aria', { trueLbl: rLbl, predLbl: pLbl, val }))}">${cellTxt}</button>`,
         );
       });
     });
 
     gridEl.innerHTML = parts.join('');
+    const nClasses = cmData.classes.length;
     gridEl.querySelectorAll('.cm-cell').forEach((cell) => {
       cell.addEventListener('click', () => {
         selectedCell = { tIdx: Number(cell.dataset.r), pIdx: Number(cell.dataset.c) };
         exampleIdx = 0;
         render();
         notifyPairChange();
+      });
+      cell.addEventListener('keydown', (ev) => {
+        const r = Number(cell.dataset.r);
+        const c = Number(cell.dataset.c);
+        let nr = r;
+        let nc = c;
+        if (ev.key === 'ArrowRight') nc = Math.min(nClasses - 1, c + 1);
+        else if (ev.key === 'ArrowLeft') nc = Math.max(0, c - 1);
+        else if (ev.key === 'ArrowDown') nr = Math.min(nClasses - 1, r + 1);
+        else if (ev.key === 'ArrowUp') nr = Math.max(0, r - 1);
+        else if (ev.key === 'Home') nc = 0;
+        else if (ev.key === 'End') nc = nClasses - 1;
+        else return;
+
+        ev.preventDefault();
+        if (nr !== r || nc !== c) {
+          selectedCell = { tIdx: nr, pIdx: nc };
+          exampleIdx = 0;
+          render();
+          notifyPairChange();
+          const nextEl = gridEl.querySelector(`.cm-cell[data-r="${nr}"][data-c="${nc}"]`);
+          if (nextEl) nextEl.focus();
+        }
       });
     });
 

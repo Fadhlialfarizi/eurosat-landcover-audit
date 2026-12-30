@@ -1,21 +1,39 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>EuroSAT Satellite Land-Cover Audit</title>
   <meta name="description" content="How accurately does AI classify European satellite photos—and when does it fail? Tested on 4,050 unseen Sentinel-2 images." />
   <meta name="author" content="Muhamad Fadhli Alfarizi" />
-  <meta name="theme-color" content="#ECEEEF" />
+  <meta name="theme-color" content="#F3F0E8" />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="EuroSAT Satellite Land-Cover Audit" />
   <meta property="og:description" content="How accurately does AI classify European satellite photos—and when does it fail? Tested on 4,050 unseen Sentinel-2 images." />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%23ECEEEF' stroke='%23A6B0BC' stroke-width='1.5'/%3E%3Crect x='7' y='7' width='18' height='18' rx='1' fill='none' stroke='%23181B1F' stroke-width='1.5'/%3E%3Cpath d='M16 4v24M4 16h24' stroke='%23181B1F' stroke-width='1.3'/%3E%3Ccircle cx='16' cy='16' r='2.6' fill='%23B93418'/%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23F3F0E8' stroke='%23B4AB99' stroke-width='1.5'/%3E%3Crect x='7' y='7' width='18' height='18' fill='none' stroke='%2314231C' stroke-width='1.5'/%3E%3Cpath d='M16 4v24M4 16h24' stroke='%2314231C' stroke-width='1.3'/%3E%3Ccircle cx='16' cy='16' r='2.6' fill='%23D2491F'/%3E%3C/svg%3E" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" />
+  <noscript>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" />
+  </noscript>
+
   <script>
     try {
       if (window.self !== window.top) document.documentElement.classList.add('is-embedded');
     } catch (_) {
       document.documentElement.classList.add('is-embedded');
+    }
+    try {
+      var savedTheme = localStorage.getItem('eurosat-survey-theme');
+      var theme = (savedTheme === 'light' || savedTheme === 'dark') ? savedTheme : 'light';
+      document.documentElement.setAttribute('data-theme', theme);
+      var metaTheme = document.querySelector('meta[name="theme-color"]');
+      if (metaTheme) metaTheme.setAttribute('content', theme === 'dark' ? '#101A15' : '#F3F0E8');
+    } catch (_) {
+      document.documentElement.setAttribute('data-theme', 'light');
     }
     try {
       var params = new URLSearchParams(window.location.search);
@@ -26,9 +44,10 @@
       }
     } catch (_) {}
   </script>
-  <link rel="stylesheet" href="css/tokens.css?v=3" />
-  <link rel="stylesheet" href="css/base.css?v=3" />
-  <link rel="stylesheet" href="css/components.css?v=3" />
+
+  <link rel="stylesheet" href="css/tokens.css?v=4" />
+  <link rel="stylesheet" href="css/base.css?v=4" />
+  <link rel="stylesheet" href="css/components.css?v=4" />
 </head>
 <body>
   <a href="#overview" class="skip-link" data-i18n="skip">Skip to content</a>
@@ -37,10 +56,10 @@
     <div class="topbar-inner">
       <a class="brand" href="#overview" aria-label="EuroSAT Satellite Land-Cover Audit Home">
         <span class="brand-mark" aria-hidden="true">
-          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4">
-            <rect x="2" y="2" width="12" height="12" rx="1" />
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4">
+            <rect x="2" y="2" width="12" height="12" />
             <path d="M2 8h12M8 2v12" />
-            <circle cx="8" cy="8" r="1.8" fill="var(--signal)" stroke="none" />
+            <circle cx="8" cy="8" r="1.8" fill="var(--signal-mark)" stroke="none" />
           </svg>
         </span>
         <span data-i18n="brand">EuroSAT Audit</span>
@@ -56,16 +75,26 @@
       </nav>
 
       <div class="topbar-actions">
+        <button type="button" id="theme-toggle" class="theme-btn" aria-label="Switch color theme" title="Switch color theme">
+          <svg id="theme-icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M4.93 19.07l2.12-2.12M16.95 7.05l2.12-2.12" />
+          </svg>
+          <svg id="theme-icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" hidden>
+            <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" />
+          </svg>
+        </button>
         <button type="button" id="lang-toggle" class="lang-btn" aria-label="Switch language">ID</button>
       </div>
     </div>
+    <div id="scroll-progress" class="scroll-progress" aria-hidden="true"></div>
   </header>
 
   <main class="page-main is-loading" id="app-root">
     <div id="error-container" hidden></div>
     <div class="loading-banner" id="loading-banner" role="status" aria-live="polite" data-i18n="loading_label">Loading audit data…</div>
 
-    <!-- SECTION 1: HERO & BENCHMARK SUMMARY -->
+    <!-- SECTION 0: HERO & BENCHMARK SUMMARY -->
     <section class="section hero" id="overview" aria-labelledby="hero-title">
       <div class="hero-grid">
         <div class="hero-copy">
@@ -73,34 +102,38 @@
           <p class="lead" data-i18n="hero_lead">
             An honest test of land-cover AI on 27,000 European Sentinel-2 photos: accuracy, common mix-ups, confidence honesty, and how fog, darkness, or noise break it.
           </p>
-          <div class="hero-meta-strip" id="hero-meta-strip" data-i18n="hero_meta">27,000 satellite photos · 10 land types · 4,050 unseen test</div>
           <aside class="domain-callout" role="note">
             <strong data-i18n="domain_note_title">Europe only</strong>
             <span data-i18n="domain_note_body">Trained on European Sentinel-2 photos—do not use for official maps or Indonesian/tropical land without new local data.</span>
           </aside>
+          <div class="hero-meta-strip" id="hero-meta-strip" data-i18n="hero_meta">27,000 satellite photos · 10 land types · 4,050 unseen test</div>
         </div>
 
-        <figure class="orbital-frame" aria-label="Sentinel-2 orbital sample contact sheet">
+        <figure class="orbital-frame survey-plate" aria-label="Sentinel-2 8 by 5 survey mosaic contact sheet">
           <span class="reticle-corner tl" aria-hidden="true"></span>
           <span class="reticle-corner tr" aria-hidden="true"></span>
           <span class="reticle-corner bl" aria-hidden="true"></span>
           <span class="reticle-corner br" aria-hidden="true"></span>
-          <figcaption class="orbital-telemetry">
+          <div class="orbital-telemetry">
             <span class="orbital-telemetry-left">
               <span class="orbital-crosshair" aria-hidden="true"></span>
-              <span>SENTINEL-2 RGB · 10 m/px</span>
+              <span>FIG. 1 · SENTINEL-2 RGB · 40 TEST TILES</span>
             </span>
-            <span>640×640 m</span>
-          </figcaption>
-          <div class="hero-sat-grid" id="hero-sat-grid"></div>
-          <div class="orbital-foot" aria-hidden="true">
-            <span>EU-34 PLATE</span>
-            <span>64×64 PX · SELECT TO INSPECT</span>
+            <span class="scale-bar" aria-label="Scale bar: 640 meters per tile">
+              <span class="scale-bar-rule" aria-hidden="true">
+                <i class="is-filled"></i><i></i><i class="is-filled"></i><i></i>
+              </span>
+              <span>640 m</span>
+            </span>
           </div>
+          <div class="mosaic-frame">
+            <div class="hero-sat-grid" id="hero-sat-grid"></div>
+          </div>
+          <figcaption id="hero-mosaic-caption" class="mosaic-caption mono" data-i18n="mosaic_caption_default">Hover or tap any 64×64 Sentinel-2 tile to read its label and model confidence</figcaption>
         </figure>
       </div>
 
-      <!-- A1 Layer 1: 30-Second Verdict Block -->
+      <!-- Verdict Block: Big Serif Numerals, Hairlines, NO Cards -->
       <section class="verdict-block" id="verdict-block" aria-labelledby="verdict-heading">
         <h2 id="verdict-heading" data-i18n="verdict_heading">In 30 seconds</h2>
         <div class="verdict-grid" id="verdict-grid"></div>
@@ -108,63 +141,68 @@
 
       <div class="kpi-strip" id="kpi-strip" aria-label="Key verified test metrics"></div>
 
-      <!-- A1 Layer 2: Benchmark Section Intro -->
-      <div class="section-intro" role="note">
-        <p><strong data-i18n="sec_what_label">What you are looking at:</strong> <span data-i18n="bench_what"></span></p>
-        <p><strong data-i18n="sec_notice_label">What to notice:</strong> <span data-i18n="bench_notice"></span></p>
-      </div>
-
-      <div class="split-grid">
-        <div class="panel">
-          <div class="panel-head">
-            <h3 data-i18n="bench_table_title">Model Comparison</h3>
-            <div class="panel-head-meta">
-              <span class="panel-subcount" id="bench-test-count"></span>
-              <button type="button" id="bench-tech-toggle" class="toggle-btn" aria-pressed="false" data-i18n="bench_tech_toggle">Show calibration stats</button>
-              <button type="button" class="copy-link-btn" data-copy-link="#overview" data-i18n="copy_link">Copy link</button>
+      <!-- Tufte-style Marginalia Row: Benchmark Comparison -->
+      <div class="survey-row">
+        <div class="survey-main">
+          <div class="split-grid">
+            <div class="panel">
+              <div class="panel-head">
+                <h3 data-i18n="bench_table_title">Model Comparison</h3>
+                <div class="panel-head-meta">
+                  <span class="panel-subcount" id="bench-test-count"></span>
+                  <button type="button" id="bench-tech-toggle" class="toggle-btn" aria-pressed="false" data-i18n="bench_tech_toggle">Show calibration stats</button>
+                  <button type="button" class="copy-link-btn" data-copy-link="#overview" data-i18n="copy_link">Copy link</button>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table class="audit-table" id="benchmark-table">
+                  <thead>
+                    <tr>
+                      <th data-i18n="th_model">Model</th>
+                      <th class="col-tech" data-i18n="th_val_f1">Val F1</th>
+                      <th data-i18n="th_acc">Accuracy</th>
+                      <th data-i18n="th_f1">Balanced F1</th>
+                      <th class="col-tech"><span data-i18n="th_logloss">Log-Loss</span><span class="term-slot" data-term-slot="logloss"></span></th>
+                      <th class="col-tech"><span data-i18n="th_brier">Brier</span><span class="term-slot" data-term-slot="brier"></span></th>
+                      <th class="col-tech"><span data-i18n="th_ece">ECE</span><span class="term-slot" data-term-slot="ece"></span></th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
             </div>
-          </div>
-          <div class="table-wrap">
-            <table class="audit-table" id="benchmark-table">
-              <thead>
-                <tr>
-                  <th data-i18n="th_model">Model</th>
-                  <th class="col-tech" data-i18n="th_val_f1">Val F1</th>
-                  <th data-i18n="th_acc">Accuracy</th>
-                  <th data-i18n="th_f1">Balanced F1</th>
-                  <th class="col-tech"><span data-i18n="th_logloss">Log-Loss</span><span class="term-slot" data-term-slot="logloss"></span></th>
-                  <th class="col-tech"><span data-i18n="th_brier">Brier</span><span class="term-slot" data-term-slot="brier"></span></th>
-                  <th class="col-tech"><span data-i18n="th_ece">ECE</span><span class="term-slot" data-term-slot="ece"></span></th>
-                </tr>
-              </thead>
-              <tbody></tbody>
-            </table>
+
+            <div class="panel" id="per-class-panel">
+              <div class="panel-head">
+                <h3 data-i18n="per_class_title">Accuracy by Land Type</h3>
+                <div class="panel-head-meta">
+                  <select id="per-class-model" class="field-select" aria-label="Select model for per-class chart"></select>
+                  <button type="button" class="copy-link-btn" data-copy-link="#per-class-panel" data-i18n="copy_link">Copy link</button>
+                </div>
+              </div>
+              <div id="per-class-chart"></div>
+              <p id="per-class-ci-note" class="chart-ci-note"></p>
+              <div class="legend-row">
+                <span class="legend-item"><span class="legend-swatch" style="background:var(--series-secondary)"></span><span data-i18n="leg_f1">F1 Score</span></span>
+                <span class="legend-item"><span class="legend-swatch is-dot" style="background:var(--ink)"></span><span data-i18n="leg_prec">Precision</span></span>
+                <span class="legend-item"><span class="legend-swatch is-ring"></span><span data-i18n="leg_rec">Recall</span></span>
+              </div>
+            </div>
           </div>
         </div>
 
-        <div class="panel" id="per-class-panel">
-          <div class="panel-head">
-            <h3 data-i18n="per_class_title">Accuracy by Land Type</h3>
-            <div class="panel-head-meta">
-              <select id="per-class-model" class="field-select" aria-label="Select model for per-class chart"></select>
-              <button type="button" class="copy-link-btn" data-copy-link="#per-class-panel" data-i18n="copy_link">Copy link</button>
-            </div>
-          </div>
-          <div id="per-class-chart"></div>
-          <p id="per-class-ci-note" class="chart-ci-note"></p>
-          <div class="legend-row">
-            <span class="legend-item"><span class="legend-swatch" style="background:var(--series-secondary)"></span><span data-i18n="leg_f1">F1 Score</span></span>
-            <span class="legend-item"><span class="legend-swatch is-dot" style="background:var(--ink)"></span><span data-i18n="leg_prec">Precision</span></span>
-            <span class="legend-item"><span class="legend-swatch is-ring"></span><span data-i18n="leg_rec">Recall</span></span>
-          </div>
-        </div>
+        <aside class="marginalia" role="note">
+          <p><strong data-i18n="sec_what_label">What you are looking at:</strong> <span data-i18n="bench_what"></span></p>
+          <p><strong data-i18n="sec_notice_label">What to notice:</strong> <span data-i18n="bench_notice"></span></p>
+        </aside>
       </div>
     </section>
 
-    <!-- SECTION 2: INTERACTIVE CONFUSION MATRIX -->
+    <!-- SECTION 01: INTERACTIVE CONFUSION MATRIX -->
     <section class="section" id="confusion" aria-labelledby="cm-title">
       <div class="section-head">
         <div class="section-head-copy">
+          <span class="sec-num" data-i18n="sec_num_01">01 Errors</span>
           <h2 id="cm-title" data-i18n="cm_title">Where the AI Gets Confused</h2>
           <p class="section-note" data-i18n="cm_note">Pick any cell to see how often one land type is mistaken for another, with real examples.</p>
         </div>
@@ -173,39 +211,43 @@
         </div>
       </div>
 
-      <div class="section-intro" role="note">
-        <p><strong data-i18n="sec_what_label">What you are looking at:</strong> <span data-i18n="cm_what"></span></p>
-        <p><strong data-i18n="sec_notice_label">What to notice:</strong> <span data-i18n="cm_notice"></span></p>
-      </div>
-
-      <!-- A4: Ranked Top Confusions as PRIMARY entry point -->
-      <div class="cm-ranked-block">
-        <h3 data-i18n="cm_ranked_heading">Most common mix-ups</h3>
-        <div class="chip-row" id="cm-top-pairs" aria-label="Most frequent confusion pairs"></div>
-      </div>
-
-      <div class="cm-layout">
-        <div class="panel cm-matrix-panel">
-          <div class="panel-head">
-            <h3 data-i18n="cm_matrix_heading">Full 10×10 matrix</h3>
-            <button type="button" class="copy-link-btn" data-copy-link="#confusion" data-i18n="copy_link">Copy link</button>
+      <div class="survey-row">
+        <div class="survey-main">
+          <div class="cm-ranked-block">
+            <h3 data-i18n="cm_ranked_heading">Most common mix-ups</h3>
+            <div class="chip-row" id="cm-top-pairs" aria-label="Most frequent confusion pairs"></div>
           </div>
-          <div class="cm-scroll">
-            <div class="cm-grid" id="cm-grid" role="grid" aria-label="10 by 10 confusion matrix"></div>
+
+          <div class="cm-layout">
+            <div class="panel cm-matrix-panel">
+              <div class="panel-head">
+                <h3 data-i18n="cm_matrix_heading">Full 10×10 matrix</h3>
+                <button type="button" class="copy-link-btn" data-copy-link="#confusion" data-i18n="copy_link">Copy link</button>
+              </div>
+              <div class="cm-scroll">
+                <div class="cm-grid" id="cm-grid" role="grid" aria-label="10 by 10 confusion matrix"></div>
+              </div>
+            </div>
+
+            <div class="panel" id="cm-inspector">
+              <h3 data-i18n="cm_inspector_title">Selected Pair</h3>
+              <div id="cm-inspector-body"></div>
+            </div>
           </div>
         </div>
 
-        <div class="panel" id="cm-inspector">
-          <h3 data-i18n="cm_inspector_title">Selected Pair</h3>
-          <div id="cm-inspector-body"></div>
-        </div>
+        <aside class="marginalia" role="note">
+          <p><strong data-i18n="sec_what_label">What you are looking at:</strong> <span data-i18n="cm_what"></span></p>
+          <p><strong data-i18n="sec_notice_label">What to notice:</strong> <span data-i18n="cm_notice"></span></p>
+        </aside>
       </div>
     </section>
 
-    <!-- SECTION 3: AUDIT GALLERY & GRAD-CAM INSPECTOR -->
+    <!-- SECTION 02: AUDIT GALLERY & GRAD-CAM INSPECTOR -->
     <section class="section" id="gallery" aria-labelledby="gal-title">
       <div class="section-head">
         <div class="section-head-copy">
+          <span class="sec-num" data-i18n="sec_num_02">02 Samples</span>
           <div class="panel-title-group">
             <h2 id="gal-title" data-i18n="gal_title">Real Examples &amp; Where the AI Looked</h2>
             <span class="term-slot" data-term-slot="gradcam"></span>
@@ -217,208 +259,221 @@
         </div>
       </div>
 
-      <div class="section-intro" role="note">
-        <p><strong data-i18n="sec_what_label">What you are looking at:</strong> <span data-i18n="gal_what"></span></p>
-        <p><strong data-i18n="sec_notice_label">What to notice:</strong> <span data-i18n="gal_notice"></span></p>
-      </div>
+      <div class="survey-row">
+        <div class="survey-main">
+          <div class="panel guess-panel" id="guess-game" aria-labelledby="guess-heading">
+            <div class="panel-head">
+              <h3 id="guess-heading" data-i18n="guess_title">Guess First</h3>
+            </div>
+            <div id="guess-game-body"></div>
+          </div>
 
-      <!-- A2: Guess First Mini-Game -->
-      <div class="panel guess-panel" id="guess-game" aria-labelledby="guess-heading">
-        <div class="panel-head">
-          <h3 id="guess-heading" data-i18n="guess_title">Guess First</h3>
+          <div class="filter-bar">
+            <div class="seg-group" id="gal-status-filter" role="group" aria-label="Filter by audit outcome">
+              <button type="button" class="seg-btn is-active" data-status="all" data-i18n="flt_all">All</button>
+              <button type="button" class="seg-btn" data-status="misclassified" data-i18n="flt_wrong">Mistakes</button>
+              <button type="button" class="seg-btn" data-status="uncertain" data-i18n="flt_unc">Unsure</button>
+              <button type="button" class="seg-btn" data-status="correct" data-i18n="flt_correct">Right</button>
+            </div>
+            <select id="gal-class-filter" class="field-select" aria-label="Filter by true class"></select>
+            <input type="search" id="gal-search" class="field-input" placeholder="Search ID or type…" aria-label="Search sample ID" data-i18n-placeholder="flt_search" />
+            <span class="match-count" id="gal-count"></span>
+          </div>
+
+          <div class="gallery-layout">
+            <div class="sample-grid" id="sample-grid" aria-label="Curated test tiles"></div>
+
+            <aside class="panel inspector" id="gradcam-inspector" aria-label="Grad-CAM inspector">
+              <div id="gradcam-inspector-body"></div>
+            </aside>
+          </div>
         </div>
-        <div id="guess-game-body"></div>
-      </div>
 
-      <div class="filter-bar">
-        <div class="seg-group" id="gal-status-filter" role="group" aria-label="Filter by audit outcome">
-          <button type="button" class="seg-btn is-active" data-status="all" data-i18n="flt_all">All</button>
-          <button type="button" class="seg-btn" data-status="misclassified" data-i18n="flt_wrong">Mistakes</button>
-          <button type="button" class="seg-btn" data-status="uncertain" data-i18n="flt_unc">Unsure</button>
-          <button type="button" class="seg-btn" data-status="correct" data-i18n="flt_correct">Right</button>
-        </div>
-        <select id="gal-class-filter" class="field-select" aria-label="Filter by true class"></select>
-        <input type="search" id="gal-search" class="field-input" placeholder="Search ID or type…" aria-label="Search sample ID" data-i18n-placeholder="flt_search" />
-        <span class="match-count" id="gal-count"></span>
-      </div>
-
-      <div class="gallery-layout">
-        <div class="sample-grid" id="sample-grid" aria-label="Curated test tiles"></div>
-
-        <aside class="panel inspector" id="gradcam-inspector" aria-label="Grad-CAM inspector">
-          <div id="gradcam-inspector-body"></div>
+        <aside class="marginalia" role="note">
+          <p><strong data-i18n="sec_what_label">What you are looking at:</strong> <span data-i18n="gal_what"></span></p>
+          <p><strong data-i18n="sec_notice_label">What to notice:</strong> <span data-i18n="gal_notice"></span></p>
         </aside>
       </div>
     </section>
 
-    <!-- SECTION 4: CALIBRATION & SPLIT CONFORMAL UNCERTAINTY -->
+    <!-- SECTION 03: CALIBRATION & SPLIT CONFORMAL UNCERTAINTY -->
     <section class="section" id="calibration" aria-labelledby="cal-title">
       <div class="section-head">
         <div class="section-head-copy">
+          <span class="sec-num" data-i18n="sec_num_03">03 Trust</span>
           <h2 id="cal-title" data-i18n="cal_title">Can You Trust Its Confidence?</h2>
           <p class="section-note" data-i18n="cal_note">Scores were adjusted on separate validation photos so "95% sure" means right ~95% of the time.</p>
         </div>
       </div>
 
-      <div class="section-intro" role="note">
-        <p><strong data-i18n="sec_what_label">What you are looking at:</strong> <span data-i18n="cal_what"></span></p>
-        <p><strong data-i18n="sec_notice_label">What to notice:</strong> <span data-i18n="cal_notice"></span></p>
-      </div>
-
-      <div class="split-grid">
-        <div class="panel">
-          <div class="panel-head">
-            <div class="panel-title-group">
-              <h3 data-i18n="rel_title">Confidence vs. Reality</h3>
-              <span class="term-slot" data-term-slot="ece"></span>
-            </div>
-            <div class="panel-head-meta">
-              <div class="seg-group" id="rel-mode-switch" role="group" aria-label="Reliability diagram view">
-                <button type="button" class="seg-btn is-active" data-mode="both" data-i18n="rel_both">Both</button>
-                <button type="button" class="seg-btn" data-mode="before" data-i18n="rel_before">Raw</button>
-                <button type="button" class="seg-btn" data-mode="after" data-i18n="rel_after">Adjusted</button>
+      <div class="survey-row">
+        <div class="survey-main">
+          <div class="split-grid">
+            <div class="panel">
+              <div class="panel-head">
+                <div class="panel-title-group">
+                  <h3 data-i18n="rel_title">Confidence vs. Reality</h3>
+                  <span class="term-slot" data-term-slot="ece"></span>
+                </div>
+                <div class="panel-head-meta">
+                  <div class="seg-group" id="rel-mode-switch" role="group" aria-label="Reliability diagram view">
+                    <button type="button" class="seg-btn is-active" data-mode="both" data-i18n="rel_both">Both</button>
+                    <button type="button" class="seg-btn" data-mode="before" data-i18n="rel_before">Raw</button>
+                    <button type="button" class="seg-btn" data-mode="after" data-i18n="rel_after">Adjusted</button>
+                  </div>
+                  <button type="button" class="copy-link-btn" data-copy-link="#calibration" data-i18n="copy_link">Copy link</button>
+                </div>
               </div>
-              <button type="button" class="copy-link-btn" data-copy-link="#calibration" data-i18n="copy_link">Copy link</button>
-            </div>
-          </div>
-          <div class="stat-row" id="cal-stats-row"></div>
-          <p id="cal-plain-sentence" class="cal-plain-callout"></p>
-          <div id="reliability-chart"></div>
-          <div class="legend-row">
-            <span class="legend-item"><span class="legend-swatch is-dotted" style="border-color:var(--border-strong)"></span><span data-i18n="rel_ideal">Ideal line</span></span>
-            <span class="legend-item"><span class="legend-swatch is-dashed" style="border-color:var(--signal)"></span><span data-i18n="rel_before_leg">Before</span></span>
-            <span class="legend-item"><span class="legend-swatch" style="background:var(--verify)"></span><span data-i18n="rel_after_leg">After</span></span>
-          </div>
-        </div>
-
-        <div class="panel" id="conformal-panel">
-          <div class="panel-head">
-            <div class="panel-title-group">
-              <h3 data-i18n="conf_title">When It Says "Unsure"</h3>
-              <span class="term-slot" data-term-slot="safety_net"></span>
-            </div>
-            <div class="panel-head-meta">
-              <div class="seg-group" id="conf-alpha-switch" role="group" aria-label="Significance level alpha">
-                <button type="button" class="seg-btn is-active" data-alpha="0.05">95%</button>
-                <button type="button" class="seg-btn" data-alpha="0.10">90%</button>
+              <div class="stat-row" id="cal-stats-row"></div>
+              <p id="cal-plain-sentence" class="cal-plain-callout"></p>
+              <div id="reliability-chart"></div>
+              <div class="legend-row">
+                <span class="legend-item"><span class="legend-swatch is-dotted" style="border-color:var(--border-strong)"></span><span data-i18n="rel_ideal">Ideal line</span></span>
+                <span class="legend-item"><span class="legend-swatch is-dashed" style="border-color:var(--signal-mark)"></span><span data-i18n="rel_before_leg">Before</span></span>
+                <span class="legend-item"><span class="legend-swatch" style="background:var(--field)"></span><span data-i18n="rel_after_leg">After</span></span>
               </div>
-              <button type="button" class="copy-link-btn" data-copy-link="#conformal-panel" data-i18n="copy_link">Copy link</button>
+            </div>
+
+            <div class="panel" id="conformal-panel">
+              <div class="panel-head">
+                <div class="panel-title-group">
+                  <h3 data-i18n="conf_title">When It Says "Unsure"</h3>
+                  <span class="term-slot" data-term-slot="safety_net"></span>
+                </div>
+                <div class="panel-head-meta">
+                  <div class="seg-group" id="conf-alpha-switch" role="group" aria-label="Significance level alpha">
+                    <button type="button" class="seg-btn is-active" data-alpha="0.05">95%</button>
+                    <button type="button" class="seg-btn" data-alpha="0.10">90%</button>
+                  </div>
+                  <button type="button" class="copy-link-btn" data-copy-link="#conformal-panel" data-i18n="copy_link">Copy link</button>
+                </div>
+              </div>
+              <div class="stat-row" id="conf-stats-row"></div>
+              <div id="conformal-size-chart" class="conformal-size-wrap"></div>
+              <div id="conformal-class-chart"></div>
             </div>
           </div>
-          <div class="stat-row" id="conf-stats-row"></div>
-          <div id="conformal-size-chart" class="conformal-size-wrap"></div>
-          <div id="conformal-class-chart"></div>
-        </div>
-      </div>
 
-      <details class="disclosure disclosure-spaced" id="cal-tech-details">
-        <summary>
-          <span class="summary-label-group">
-            <span data-i18n="cal_tech_toggle">Technical note (T*, Brier, LAC)</span>
-            <span class="term-slot" data-term-slot="temperature"></span>
-            <span class="term-slot" data-term-slot="lac"></span>
-          </span>
-        </summary>
-        <div class="disclosure-body">
-          <p id="cal-tech-body"></p>
-          <p id="conformal-lac-note"></p>
+          <details class="disclosure disclosure-spaced" id="cal-tech-details">
+            <summary>
+              <span class="summary-label-group">
+                <span data-i18n="cal_tech_toggle">Technical note (T*, Brier, LAC)</span>
+                <span class="term-slot" data-term-slot="temperature"></span>
+                <span class="term-slot" data-term-slot="lac"></span>
+              </span>
+            </summary>
+            <div class="disclosure-body">
+              <p id="cal-tech-body"></p>
+              <p id="conformal-lac-note"></p>
+            </div>
+          </details>
         </div>
-      </details>
+
+        <aside class="marginalia" role="note">
+          <p><strong data-i18n="sec_what_label">What you are looking at:</strong> <span data-i18n="cal_what"></span></p>
+          <p><strong data-i18n="sec_notice_label">What to notice:</strong> <span data-i18n="cal_notice"></span></p>
+        </aside>
+      </div>
     </section>
 
-    <!-- SECTION 5: ROBUSTNESS STRESS TEST -->
+    <!-- SECTION 04: ROBUSTNESS STRESS TEST -->
     <section class="section" id="stress" aria-labelledby="stress-title">
       <div class="section-head">
         <div class="section-head-copy">
+          <span class="sec-num" data-i18n="sec_num_04">04 Weather</span>
           <h2 id="stress-title" data-i18n="stress_title">How Weather &amp; Noise Break It</h2>
           <p class="section-note" data-i18n="stress_note">Same AI, no retraining—just heavier fog, darkness, or static on all 4,050 test photos. Even light static breaks it fast.</p>
         </div>
       </div>
 
-      <div class="section-intro" role="note">
-        <p><strong data-i18n="sec_what_label">What you are looking at:</strong> <span data-i18n="stress_what"></span></p>
-        <p><strong data-i18n="sec_notice_label">What to notice:</strong> <span data-i18n="stress_notice"></span></p>
-      </div>
-
-      <div class="panel">
-        <div class="panel-head stress-controls">
-          <div class="seg-group" id="stress-corr-switch" role="group" aria-label="Corruption type for visual strip">
-            <button type="button" class="seg-btn is-active" data-corr="fog_haze" data-i18n="corr_fog">Fog / Haze</button>
-            <button type="button" class="seg-btn" data-corr="brightness_drop" data-i18n="corr_bright">Darkness</button>
-            <button type="button" class="seg-btn" data-corr="gaussian_noise" data-i18n="corr_noise">Static Noise</button>
-          </div>
-          <div class="panel-head-meta">
-            <div class="seg-group" id="stress-metric-switch" role="group" aria-label="Stress test metric">
-              <button type="button" class="seg-btn is-active" data-metric="accuracy" data-i18n="sm_acc">Accuracy</button>
-              <button type="button" class="seg-btn" data-metric="macro_f1" data-i18n="sm_f1">F1</button>
-              <button type="button" class="seg-btn" data-metric="ece" data-i18n="sm_ece">Overconfidence</button>
-              <button type="button" class="seg-btn" data-metric="conformal_05_coverage" data-i18n="sm_cov">Safety net</button>
-              <button type="button" class="seg-btn" data-metric="conformal_05_avg_size" data-i18n="sm_size">Avg labels</button>
-            </div>
-            <button type="button" class="copy-link-btn" data-copy-link="#stress" data-i18n="copy_link">Copy link</button>
-          </div>
-        </div>
-
-        <!-- A2: Live Weather Slider + Chart -->
-        <div class="stress-live-grid">
-          <div class="stress-live-stage">
-            <div class="stress-live-tile">
-              <img id="stress-live-img" class="stress-live-tile-img" alt="" width="64" height="64" />
-            </div>
-            <div class="stress-live-readout" id="stress-live-readout" aria-live="polite"></div>
-            <div class="stress-slider-wrap">
-              <label for="stress-slider" class="stress-slider-label" data-i18n="weather_slider_label">Severity level</label>
-              <input type="range" id="stress-slider" class="stress-slider" min="0" max="4" step="1" value="0" aria-describedby="stress-live-readout" />
-              <div class="stress-slider-ticks" aria-hidden="true">
-                <span>S0</span>
-                <span>S1</span>
-                <span>S2</span>
-                <span>S3</span>
-                <span>S4</span>
+      <div class="survey-row">
+        <div class="survey-main">
+          <div class="panel">
+            <div class="panel-head stress-controls">
+              <div class="seg-group" id="stress-corr-switch" role="group" aria-label="Corruption type for visual strip">
+                <button type="button" class="seg-btn is-active" data-corr="fog_haze" data-i18n="corr_fog">Fog / Haze</button>
+                <button type="button" class="seg-btn" data-corr="brightness_drop" data-i18n="corr_bright">Darkness</button>
+                <button type="button" class="seg-btn" data-corr="gaussian_noise" data-i18n="corr_noise">Static Noise</button>
+              </div>
+              <div class="panel-head-meta">
+                <div class="seg-group" id="stress-metric-switch" role="group" aria-label="Stress test metric">
+                  <button type="button" class="seg-btn is-active" data-metric="accuracy" data-i18n="sm_acc">Accuracy</button>
+                  <button type="button" class="seg-btn" data-metric="macro_f1" data-i18n="sm_f1">F1</button>
+                  <button type="button" class="seg-btn" data-metric="ece" data-i18n="sm_ece">Overconfidence</button>
+                  <button type="button" class="seg-btn" data-metric="conformal_05_coverage" data-i18n="sm_cov">Safety net</button>
+                  <button type="button" class="seg-btn" data-metric="conformal_05_avg_size" data-i18n="sm_size">Avg labels</button>
+                </div>
+                <button type="button" class="copy-link-btn" data-copy-link="#stress" data-i18n="copy_link">Copy link</button>
               </div>
             </div>
-          </div>
 
-          <div class="stress-chart-wrap">
-            <div id="stress-chart"></div>
-            <div class="legend-row">
-              <span class="legend-item">
-                <span class="legend-swatch" style="background:var(--series-primary)"></span>
-                <span class="legend-swatch is-dot" style="background:var(--series-primary)"></span>
-                <span data-i18n="corr_fog">Fog / Haze</span>
-              </span>
-              <span class="legend-item">
-                <span class="legend-swatch is-dashed" style="border-color:var(--series-secondary)"></span>
-                <span class="legend-swatch is-square" style="background:var(--series-secondary)"></span>
-                <span data-i18n="corr_bright">Darkness</span>
-              </span>
-              <span class="legend-item">
-                <span class="legend-swatch" style="background:var(--signal)"></span>
-                <span class="legend-swatch is-diamond" style="background:var(--signal)"></span>
-                <span data-i18n="corr_noise">Static Noise</span>
-              </span>
+            <div class="stress-live-grid">
+              <div class="stress-live-stage">
+                <div class="stress-live-tile">
+                  <img id="stress-live-img" class="stress-live-tile-img" alt="" width="64" height="64" />
+                </div>
+                <div class="stress-live-readout" id="stress-live-readout" aria-live="polite"></div>
+                <div class="stress-slider-wrap">
+                  <label for="stress-slider" class="stress-slider-label" data-i18n="weather_slider_label">Severity level</label>
+                  <input type="range" id="stress-slider" class="stress-slider" min="0" max="4" step="1" value="0" aria-describedby="stress-live-readout" />
+                  <div class="stress-slider-ticks" aria-hidden="true">
+                    <span>S0</span>
+                    <span>S1</span>
+                    <span>S2</span>
+                    <span>S3</span>
+                    <span>S4</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="stress-chart-wrap">
+                <div id="stress-chart"></div>
+                <div class="legend-row">
+                  <span class="legend-item">
+                    <span class="legend-swatch" style="background:var(--series-primary)"></span>
+                    <span class="legend-swatch is-dot" style="background:var(--series-primary)"></span>
+                    <span data-i18n="corr_fog">Fog / Haze</span>
+                  </span>
+                  <span class="legend-item">
+                    <span class="legend-swatch is-dashed" style="border-color:var(--series-secondary)"></span>
+                    <span class="legend-swatch is-square" style="background:var(--series-secondary)"></span>
+                    <span data-i18n="corr_bright">Darkness</span>
+                  </span>
+                  <span class="legend-item">
+                    <span class="legend-swatch" style="background:var(--signal-mark)"></span>
+                    <span class="legend-swatch is-diamond" style="background:var(--signal-mark)"></span>
+                    <span data-i18n="corr_noise">Static Noise</span>
+                  </span>
+                </div>
+              </div>
             </div>
+
+            <div class="stress-strip-section">
+              <h3 id="stress-strip-title" class="stress-strip-title"></h3>
+              <div class="stress-strip-grid" id="stress-strip-grid"></div>
+            </div>
+
+            <details class="disclosure disclosure-spaced" id="stress-table-details">
+              <summary data-i18n="stress_table_toggle">Exact numbers</summary>
+              <div class="disclosure-body">
+                <div class="table-wrap stress-readout" id="stress-table-wrap"></div>
+              </div>
+            </details>
           </div>
         </div>
 
-        <div class="stress-strip-section">
-          <h3 id="stress-strip-title" class="stress-strip-title"></h3>
-          <div class="stress-strip-grid" id="stress-strip-grid"></div>
-        </div>
-
-        <details class="disclosure disclosure-spaced" id="stress-table-details">
-          <summary data-i18n="stress_table_toggle">Exact numbers</summary>
-          <div class="disclosure-body">
-            <div class="table-wrap stress-readout" id="stress-table-wrap"></div>
-          </div>
-        </details>
+        <aside class="marginalia" role="note">
+          <p><strong data-i18n="sec_what_label">What you are looking at:</strong> <span data-i18n="stress_what"></span></p>
+          <p><strong data-i18n="sec_notice_label">What to notice:</strong> <span data-i18n="stress_notice"></span></p>
+        </aside>
       </div>
     </section>
 
-    <!-- SECTION 6: METHODOLOGY & LIMITATIONS -->
+    <!-- SECTION 05: METHODOLOGY & LIMITATIONS -->
     <section class="section" id="methodology" aria-labelledby="method-title">
       <div class="section-head">
         <div class="section-head-copy">
+          <span class="sec-num" data-i18n="sec_num_05">05 Limits</span>
           <h2 id="method-title" data-i18n="meth_title">Limits &amp; How This Was Tested</h2>
         </div>
       </div>
@@ -451,6 +506,6 @@
   </footer>
 
   <div id="glossary-popover" class="glossary-popover" role="tooltip" hidden></div>
-  <script type="module" src="js/app.js?v=3"></script>
+  <script type="module" src="js/app.js?v=4"></script>
 </body>
 </html>

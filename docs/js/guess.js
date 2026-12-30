@@ -133,9 +133,9 @@ export function createGuessGameController({
       <div class="guess-grid">
         <div class="guess-tile-wrap">
           <img class="guess-tile-img" src="${escHtml(sample.orig_url)}" alt="${escHtml(tileAlt)}" width="64" height="64" />
-          <div class="mono" style="font-size:0.72rem;color:var(--ink-faint);display:flex;justify-content:space-between;gap:8px;">
-            <span>${escHtml(t(lang, 'guess_round', { i: idx + 1, n: deck.length }))}</span>
-            <span>64×64 px</span>
+          <div class="mono" style="font-size:0.68rem;color:var(--ink-faint);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+            <span>${escHtml(revealed ? `${sample.image_id} · ${tLbl} · ${pLbl} · ${confPct}%` : t(lang, 'guess_round', { i: idx + 1, n: deck.length }))}</span>
+            <span>${revealed ? '' : '64×64 px'}</span>
           </div>
         </div>
         <div class="guess-controls">

@@ -1,4 +1,4 @@
-// Main application bootstrapper for EuroSAT Land-Cover Audit (Orbital Plate, Phase A)
+// Main application bootstrapper for EuroSAT Land-Cover Audit ("The Survey Plate", Phase B)
 
 import {
   renderConformalCharts,
@@ -12,17 +12,24 @@ import { createGuessGameController } from './guess.js';
 import { I18N, classLabel, t } from './i18n.js';
 import { createConfusionMatrixController } from './matrix.js';
 
-const HERO_PREFERRED_IDS = [
-  'Forest_1612',
-  'Residential_2541',
-  'River_1941',
-  'AnnualCrop_2853',
-  'Industrial_1412',
-  'SeaLake_1035',
-];
-
 const REPO_URL = 'https://github.com/Fadhlialfarizi/eurosat-landcover-audit';
 const NOTEBOOK_URL = 'https://github.com/Fadhlialfarizi/eurosat-landcover-audit/blob/main/notebooks/eurosat_landcover_audit_colab.ipynb';
+const THEME_STORAGE_KEY = 'eurosat-survey-theme';
+
+function resolveInitialTheme() {
+  try {
+    const saved = localStorage.getItem(THEME_STORAGE_KEY);
+    if (saved === 'light' || saved === 'dark') return saved;
+  } catch (_) {}
+  const attr = document.documentElement.getAttribute('data-theme');
+  if (attr === 'light' || attr === 'dark') return attr;
+  try {
+    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+      return 'dark';
+    }
+  } catch (_) {}
+  return 'light';
+}
 
 function resolveInitialLang() {
   try {
@@ -37,6 +44,7 @@ function resolveInitialLang() {
 }
 
 let lang = resolveInitialLang();
+let theme = resolveInitialTheme();
 let showTechCols = false;
 
 const state = {
@@ -97,6 +105,25 @@ function populateGlossarySlots() {
   });
 }
 
+function applyTheme(nextTheme) {
+  theme = nextTheme === 'dark' ? 'dark' : 'light';
+  document.documentElement.setAttribute('data-theme', theme);
+  const themeMeta = document.querySelector('meta[name="theme-color"]');
+  if (themeMeta) {
+    themeMeta.setAttribute('content', theme === 'dark' ? '#101A15' : '#F3F0E8');
+  }
+  const sunIcon = document.getElementById('theme-icon-sun');
+  const moonIcon = document.getElementById('theme-icon-moon');
+  if (sunIcon) sunIcon.toggleAttribute('hidden', theme === 'dark');
+  if (moonIcon) moonIcon.toggleAttribute('hidden', theme !== 'dark');
+
+  const btn = document.getElementById('theme-toggle');
+  if (btn) {
+    btn.setAttribute('aria-pressed', String(theme === 'dark'));
+    btn.setAttribute('aria-label', t(lang, theme === 'dark' ? 'theme_to_light' : 'theme_to_dark'));
+  }
+}
+
 function applyStaticI18n() {
   document.documentElement.setAttribute('lang', lang);
   document.title = t(lang, 'page_title');
@@ -121,64 +148,102 @@ function applyStaticI18n() {
 
   populateGlossarySlots();
   syncBenchTechToggle();
+  applyTheme(theme);
 }
 
-function pickHeroSamples(samplesList) {
-  const byId = new Map(samplesList.map((s) => [s.image_id, s]));
-  const picked = [];
-  const usedIds = new Set();
-  const usedClasses = new Set();
-
-  for (const id of HERO_PREFERRED_IDS) {
-    const s = byId.get(id);
-    if (s) {
-      picked.push(s);
-      usedIds.add(s.image_id);
-      usedClasses.add(s.true_class);
+function pickHeroMosaicSamples(samplesList) {
+  // Deterministic 40-tile selection: 4 tiles per class across all 10 classes.
+  // Classes with mistakes get 3 correct + 1 real mistake; Forest (0 mistakes) gets 4 correct.
+  const byClass = Array.from({ length: 10 }, () => ({ correct: [], wrong: [] }));
+  for (const s of samplesList) {
+    if (s.true_idx >= 0 && s.true_idx < 10) {
+      if (s.is_correct) byClass[s.true_idx].correct.push(s);
+      else byClass[s.true_idx].wrong.push(s);
     }
   }
 
-  if (picked.length < 6) {
-    for (const s of samplesList) {
-      if (picked.length >= 6) break;
-      if (s.is_correct && !usedIds.has(s.image_id) && !usedClasses.has(s.true_class)) {
-        picked.push(s);
-        usedIds.add(s.image_id);
-        usedClasses.add(s.true_class);
-      }
+  const slotsByClass = byClass.map((bucket, clsIdx) => {
+    const correctSorted = bucket.correct.slice().sort((a, b) => a.image_id.localeCompare(b.image_id));
+    const wrongSorted = bucket.wrong.slice().sort((a, b) => b.confidence - a.confidence || a.image_id.localeCompare(b.image_id));
+    const chosen = wrongSorted.length > 0
+      ? [...correctSorted.slice(0, 3), wrongSorted[0]]
+      : correctSorted.slice(0, 4);
+
+    // Rotate mistake slot deterministically across rows so errors sit naturally throughout the 8x5 plate
+    if (wrongSorted.length > 0 && chosen.length === 4) {
+      const mistake = chosen.pop();
+      const insertAt = clsIdx % 4;
+      chosen.splice(insertAt, 0, mistake);
+    }
+    return chosen;
+  });
+
+  const interleaved = [];
+  for (let pass = 0; pass < 4; pass++) {
+    for (let c = 0; c < 10; c++) {
+      if (slotsByClass[c][pass]) interleaved.push(slotsByClass[c][pass]);
     }
   }
-  return picked.slice(0, 6);
+  return interleaved.slice(0, 40);
 }
 
 function renderHeroSatGrid() {
   const grid = document.getElementById('hero-sat-grid');
   if (!grid || !state.samples) return;
+  const captionEl = document.getElementById('hero-mosaic-caption');
 
-  const tiles = pickHeroSamples(state.samples.samples);
+  const setDefaultCaption = () => {
+    if (!captionEl) return;
+    captionEl.classList.remove('is-error', 'is-ok');
+    captionEl.textContent = t(lang, 'mosaic_caption_default');
+  };
+
+  setDefaultCaption();
+  const tiles = pickHeroMosaicSamples(state.samples.samples);
+  const byId = new Map(tiles.map((s) => [s.image_id, s]));
+
   grid.innerHTML = tiles.map((s) => {
     const clsLbl = classLabel(state.samples.class_labels, s.true_class, lang);
     const predLbl = classLabel(state.samples.class_labels, s.pred_class, lang);
-    const confPct = Math.round(s.confidence * 100);
-    const alt = t(lang, 'tile_alt', { true: clsLbl, pred: predLbl, conf: (s.confidence * 100).toFixed(1) });
+    const confStr = fmtNum(s.confidence * 100, 1);
+    const confInt = Math.round(s.confidence * 100);
+    const alt = t(lang, 'tile_alt', { true: clsLbl, pred: predLbl, conf: confStr });
     return `
-      <button type="button" class="hero-sat-tile" data-hero-sample="${escHtml(s.image_id)}" aria-label="${escHtml(t(lang, 'hero_tile_aria', { cls: clsLbl, conf: confPct }))}">
-        <img src="${escHtml(s.orig_url)}" alt="${escHtml(alt)}" loading="eager" />
-        <span class="hero-sat-cap">
-          <span class="status-dot ok" aria-hidden="true"></span>
-          <span class="hero-sat-name">${escHtml(clsLbl)}</span>
-          <span class="hero-sat-conf mono tabular">${confPct}%</span>
-        </span>
+      <button type="button" class="hero-sat-tile${s.is_correct ? '' : ' is-wrong'}" data-hero-sample="${escHtml(s.image_id)}" aria-label="${escHtml(t(lang, 'hero_tile_aria', { cls: clsLbl, conf: confInt }))}">
+        <img src="${escHtml(s.orig_url)}" alt="${escHtml(alt)}" width="64" height="64" loading="eager" />
       </button>`;
   }).join('');
 
+  const showTileCaption = (s) => {
+    if (!captionEl || !s) return;
+    const clsLbl = classLabel(state.samples.class_labels, s.true_class, lang);
+    const predLbl = classLabel(state.samples.class_labels, s.pred_class, lang);
+    const confStr = fmtNum(s.confidence * 100, 1);
+    captionEl.classList.toggle('is-error', !s.is_correct);
+    captionEl.classList.toggle('is-ok', Boolean(s.is_correct));
+    captionEl.textContent = t(lang, 'mosaic_caption_tile', {
+      id: s.image_id,
+      true: clsLbl,
+      pred: predLbl,
+      conf: confStr,
+    });
+  };
+
   grid.querySelectorAll('[data-hero-sample]').forEach((btn) => {
+    const sample = byId.get(btn.dataset.heroSample);
+    btn.addEventListener('mouseenter', () => showTileCaption(sample));
+    btn.addEventListener('focus', () => showTileCaption(sample));
     btn.addEventListener('click', () => {
       if (galleryCtrl) galleryCtrl.selectSampleById(btn.dataset.heroSample);
       const gal = document.getElementById('gallery');
       if (gal) gal.scrollIntoView({ behavior: 'smooth' });
     });
   });
+
+  grid.onmouseleave = () => setDefaultCaption();
+  grid.onfocusout = (ev) => {
+    if (!grid.contains(ev.relatedTarget)) setDefaultCaption();
+  };
 }
 
 function renderVerdictBlock() {
@@ -199,9 +264,11 @@ function renderVerdictBlock() {
   const fogS4 = stress.corruptions.fog_haze[4].accuracy;
   const darkS4 = stress.corruptions.brightness_drop[4].accuracy;
   const noiseS4 = stress.corruptions.gaussian_noise[4].accuracy;
+  const worstS4 = Math.min(fogS4, darkS4, noiseS4);
 
   verdictGrid.innerHTML = `
     <article class="verdict-card is-verify">
+      <div class="verdict-num tabular">${escHtml(fmtPct(cnn.test_accuracy, 2))}</div>
       <h3>${escHtml(t(lang, 'verdict_1_title'))}</h3>
       <p>${escHtml(t(lang, 'verdict_1_body', {
         acc: fmtPct(cnn.test_accuracy),
@@ -212,6 +279,7 @@ function renderVerdictBlock() {
       }))}</p>
     </article>
     <article class="verdict-card is-verify">
+      <div class="verdict-num tabular">${escHtml(fmtPct(hl.ece_after, 2))}</div>
       <h3>${escHtml(t(lang, 'verdict_2_title'))} ${termHelpBtn('ece', lang)}</h3>
       <p>${escHtml(t(lang, 'verdict_2_body', {
         ece: fmtPct(hl.ece_after),
@@ -221,6 +289,7 @@ function renderVerdictBlock() {
       }))}</p>
     </article>
     <article class="verdict-card is-signal">
+      <div class="verdict-num tabular">${escHtml(fmtPct(worstS4, 1))}</div>
       <h3>${escHtml(t(lang, 'verdict_3_title'))}</h3>
       <p>${escHtml(t(lang, 'verdict_3_body', {
         clean: fmtPct(cleanAcc, 1),
@@ -535,6 +604,16 @@ function renderStress() {
     lang,
     state.stressCorr,
     state.stressSeverity,
+    (corr, sev) => {
+      state.stressCorr = corr;
+      state.stressSeverity = sev;
+      document.querySelectorAll('#stress-corr-switch [data-corr]').forEach((b) => {
+        const active = b.dataset.corr === corr;
+        b.classList.toggle('is-active', active);
+        b.setAttribute('aria-pressed', String(active));
+      });
+      renderStress();
+    },
   );
 
   const tableWrapEl = document.getElementById('stress-table-wrap');
@@ -739,6 +818,17 @@ async function copyText(text) {
 }
 
 function bindEvents() {
+  const themeToggle = document.getElementById('theme-toggle');
+  if (themeToggle) {
+    themeToggle.addEventListener('click', () => {
+      const next = theme === 'dark' ? 'light' : 'dark';
+      try {
+        localStorage.setItem(THEME_STORAGE_KEY, next);
+      } catch (_) {}
+      applyTheme(next);
+    });
+  }
+
   const langToggle = document.getElementById('lang-toggle');
   if (langToggle) {
     langToggle.addEventListener('click', () => {
@@ -849,36 +939,47 @@ function bindEvents() {
     document.documentElement.classList.toggle('is-embed-hidden', !d.visible);
   });
 
-  // Active section highlight in nav (deterministic scroll-spy)
+  // Active section highlight in nav + scroll progress bar (rAF-throttled)
   const navLinks = Array.from(document.querySelectorAll('.nav-link'));
   const sections = Array.from(document.querySelectorAll('main > section[id]'));
-  if (navLinks.length > 0 && sections.length > 0) {
+  const progressEl = document.getElementById('scroll-progress');
+  if ((navLinks.length > 0 && sections.length > 0) || progressEl) {
     const topbar = document.querySelector('.topbar');
     let spyTicking = false;
 
     const updateActiveNav = () => {
       spyTicking = false;
-      const topbarH = topbar ? topbar.getBoundingClientRect().height : 56;
-      const anchorY = window.scrollY + topbarH + 80;
-      const docBottom = Math.ceil(window.scrollY + window.innerHeight);
       const docHeight = document.documentElement.scrollHeight;
+      if (progressEl) {
+        const maxScroll = Math.max(1, docHeight - window.innerHeight);
+        const pct = docHeight <= window.innerHeight
+          ? 0
+          : Math.max(0, Math.min(100, (window.scrollY / maxScroll) * 100));
+        progressEl.style.width = `${pct.toFixed(2)}%`;
+      }
 
-      let activeId = sections[0].id;
-      if (docBottom >= docHeight - 2) {
-        activeId = sections[sections.length - 1].id;
-      } else {
-        for (const sec of sections) {
-          if (sec.offsetTop <= anchorY) {
-            activeId = sec.id;
-          } else {
-            break;
+      if (navLinks.length > 0 && sections.length > 0) {
+        const topbarH = topbar ? topbar.getBoundingClientRect().height : 52;
+        const anchorY = window.scrollY + topbarH + 80;
+        const docBottom = Math.ceil(window.scrollY + window.innerHeight);
+
+        let activeId = sections[0].id;
+        if (docBottom >= docHeight - 2) {
+          activeId = sections[sections.length - 1].id;
+        } else {
+          for (const sec of sections) {
+            if (sec.offsetTop <= anchorY) {
+              activeId = sec.id;
+            } else {
+              break;
+            }
           }
         }
+        const targetHref = `#${activeId}`;
+        navLinks.forEach((lnk) => {
+          lnk.classList.toggle('is-active', lnk.getAttribute('href') === targetHref);
+        });
       }
-      const targetHref = `#${activeId}`;
-      navLinks.forEach((lnk) => {
-        lnk.classList.toggle('is-active', lnk.getAttribute('href') === targetHref);
-      });
     };
 
     const scheduleSpy = () => {

@@ -70,12 +70,12 @@ export function createGalleryController({ samplesData, onTileChange, getLang }) 
         <div class="cam-stage is-side-by-side">
           <div class="cam-box">
             <img class="tile-orig" src="${escHtml(sample.orig_url)}" alt="${escHtml(tileAlt)}" />
-            <span class="cam-caption">${escHtml(t(lang, 'cam_orig_cap'))}</span>
+            <span class="cam-caption mono">${escHtml(t(lang, 'cam_orig_cap'))}</span>
           </div>
           <div class="cam-box">
             <img class="tile-orig" src="${escHtml(sample.orig_url)}" alt="${escHtml(tileAlt)}" />
             <img id="cam-overlay-img" src="${escHtml(sample.cam_url)}" alt="${escHtml(`${sample.image_id} ${t(lang, 'cam_heat_cap')}`)}" style="${overlayStyle}" />
-            <span class="cam-caption">${escHtml(t(lang, 'cam_heat_cap'))}</span>
+            <span class="cam-caption mono">${escHtml(t(lang, 'cam_heat_cap'))}</span>
           </div>
         </div>`
       : `
@@ -83,7 +83,6 @@ export function createGalleryController({ samplesData, onTileChange, getLang }) 
           <div class="cam-box">
             <img class="tile-orig" src="${escHtml(sample.orig_url)}" alt="${escHtml(tileAlt)}" />
             <img id="cam-overlay-img" src="${escHtml(sample.cam_url)}" alt="${escHtml(`${sample.image_id} ${t(lang, 'cam_heat_cap')}`)}" style="${overlayStyle}" />
-            <span class="cam-caption">${escHtml(sample.image_id)}</span>
           </div>
         </div>`;
 
@@ -98,10 +97,11 @@ export function createGalleryController({ samplesData, onTileChange, getLang }) 
 
     inspBodyEl.innerHTML = `
       <div class="panel-head" style="margin-bottom:10px;">
-        <h3 class="mono" style="font-size:0.86rem;">${escHtml(sample.image_id)}</h3>
+        <h3 style="font-size:0.95rem;">${escHtml(tLbl)}</h3>
         <span style="font-size:0.76rem;color:var(--ink-muted);display:inline-flex;align-items:center;gap:6px;">${statusBadge}</span>
       </div>
       ${stageHtml}
+      <div class="mono" style="font-size:0.68rem;color:var(--ink-faint);margin-top:6px;">${escHtml(`${sample.image_id} · ${tLbl} · ${pLbl} · ${confPct}%`)}</div>
       <div class="cam-controls">
         <button type="button" class="seg-btn ${showCam ? 'is-active' : ''}" aria-pressed="${showCam}" id="cam-toggle-btn">${escHtml(t(lang, showCam ? 'cam_toggle_on' : 'cam_toggle_off'))}</button>
         ${termHelpBtn('gradcam', lang)}
