@@ -1,0 +1,108 @@
+{
+  "dataset_name": "EuroSAT RGB (Sentinel-2)",
+  "geographic_domain": "Europe (34 European countries, Helber et al. 2019)",
+  "source_url": "https://zenodo.org/records/7711810/files/EuroSAT_RGB.zip?download=1",
+  "dataset_root_rel": "EuroSAT_RGB",
+  "total_images": 27000,
+  "invalid_images": 0,
+  "image_size": [
+    64,
+    64
+  ],
+  "channels": 3,
+  "num_classes": 10,
+  "classes": [
+    "AnnualCrop",
+    "Forest",
+    "HerbaceousVegetation",
+    "Highway",
+    "Industrial",
+    "Pasture",
+    "PermanentCrop",
+    "Residential",
+    "River",
+    "SeaLake"
+  ],
+  "seed": 42,
+  "split_strategy": "stratified_70_15_15",
+  "split_counts": {
+    "train": 18900,
+    "val": 4050,
+    "test": 4050
+  },
+  "expected_split_counts": {
+    "train": 18900,
+    "val": 4050,
+    "test": 4050
+  },
+  "duplicate_md5_groups": 0,
+  "duplicate_md5_files": 0,
+  "cross_class_duplicate_hashes": 0,
+  "leakage_checks": {
+    "image_id_disjoint": true,
+    "rel_path_disjoint": true,
+    "md5_disjoint": true
+  },
+  "class_distribution": {
+    "AnnualCrop": {
+      "train": 2100,
+      "val": 450,
+      "test": 450,
+      "total": 3000
+    },
+    "Forest": {
+      "train": 2100,
+      "val": 450,
+      "test": 450,
+      "total": 3000
+    },
+    "HerbaceousVegetation": {
+      "train": 2100,
+      "val": 450,
+      "test": 450,
+      "total": 3000
+    },
+    "Highway": {
+      "train": 1750,
+      "val": 375,
+      "test": 375,
+      "total": 2500
+    },
+    "Industrial": {
+      "train": 1750,
+      "val": 375,
+      "test": 375,
+      "total": 2500
+    },
+    "Pasture": {
+      "train": 1400,
+      "val": 300,
+      "test": 300,
+      "total": 2000
+    },
+    "PermanentCrop": {
+      "train": 1750,
+      "val": 375,
+      "test": 375,
+      "total": 2500
+    },
+    "Residential": {
+      "train": 2100,
+      "val": 450,
+      "test": 450,
+      "total": 3000
+    },
+    "River": {
+      "train": 1750,
+      "val": 375,
+      "test": 375,
+      "total": 2500
+    },
+    "SeaLake": {
+      "train": 2100,
+      "val": 450,
+      "test": 450,
+      "total": 3000
+    }
+  }
+}

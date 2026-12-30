@@ -1,0 +1,2361 @@
+{
+  "feature_count": 77,
+  "feature_groups": {
+    "rgb_channel_stats": 30,
+    "chromaticity_and_ratios": 9,
+    "rgb_histograms_8bin": 24,
+    "grayscale_summary": 2,
+    "glcm_texture_d1_d2": 12
+  },
+  "models": {
+    "logistic_regression": {
+      "label": "Logistic Regression (RGB+GLCM)",
+      "family": "Linear Classical",
+      "best_params": {
+        "C": 5.0,
+        "max_iter": 1500,
+        "scaler": "StandardScaler"
+      },
+      "fit_seconds": 5.05,
+      "val": {
+        "n_samples": 4050,
+        "accuracy": 0.853827,
+        "macro_f1": 0.846707,
+        "weighted_f1": 0.85258,
+        "log_loss": 0.421757,
+        "brier_score": 0.211568,
+        "ece": 0.016799,
+        "mce": 0.233525,
+        "reliability_bins": [
+          {
+            "bin_lower": 0.0,
+            "bin_upper": 0.066667,
+            "bin_center": 0.033333,
+            "count": 0,
+            "fraction": 0.0,
+            "avg_confidence": null,
+            "avg_accuracy": null,
+            "gap": null
+          },
+          {
+            "bin_lower": 0.066667,
+            "bin_upper": 0.133333,
+            "bin_center": 0.1,
+            "count": 0,
+            "fraction": 0.0,
+            "avg_confidence": null,
+            "avg_accuracy": null,
+            "gap": null
+          },
+          {
+            "bin_lower": 0.133333,
+            "bin_upper": 0.2,
+            "bin_center": 0.166667,
+            "count": 0,
+            "fraction": 0.0,
+            "avg_confidence": null,
+            "avg_accuracy": null,
+            "gap": null
+          },
+          {
+            "bin_lower": 0.2,
+            "bin_upper": 0.266667,
+            "bin_center": 0.233333,
+            "count": 1,
+            "fraction": 0.000247,
+            "avg_confidence": 0.233525,
+            "avg_accuracy": 0.0,
+            "gap": 0.233525
+          },
+          {
+            "bin_lower": 0.266667,
+            "bin_upper": 0.333333,
+            "bin_center": 0.3,
+            "count": 20,
+            "fraction": 0.004938,
+            "avg_confidence": 0.310761,
+            "avg_accuracy": 0.35,
+            "gap": 0.039239
+          },
+          {
+            "bin_lower": 0.333333,
+            "bin_upper": 0.4,
+            "bin_center": 0.366667,
+            "count": 63,
+            "fraction": 0.015556,
+            "avg_confidence": 0.369547,
+            "avg_accuracy": 0.52381,
+            "gap": 0.154262
+          },
+          {
+            "bin_lower": 0.4,
+            "bin_upper": 0.466667,
+            "bin_center": 0.433333,
+            "count": 132,
+            "fraction": 0.032593,
+            "avg_confidence": 0.435549,
+            "avg_accuracy": 0.462121,
+            "gap": 0.026572
+          },
+          {
+            "bin_lower": 0.466667,
+            "bin_upper": 0.533333,
+            "bin_center": 0.5,
+            "count": 197,
+            "fraction": 0.048642,
+            "avg_confidence": 0.50147,
+            "avg_accuracy": 0.477157,
+            "gap": 0.024313
+          },
+          {
+            "bin_lower": 0.533333,
+            "bin_upper": 0.6,
+            "bin_center": 0.566667,
+            "count": 210,
+            "fraction": 0.051852,
+            "avg_confidence": 0.566632,
+            "avg_accuracy": 0.609524,
+            "gap": 0.042892
+          },
+          {
+            "bin_lower": 0.6,
+            "bin_upper": 0.666667,
+            "bin_center": 0.633333,
+            "count": 206,
+            "fraction": 0.050864,
+            "avg_confidence": 0.631856,
+            "avg_accuracy": 0.650485,
+            "gap": 0.01863
+          },
+          {
+            "bin_lower": 0.666667,
+            "bin_upper": 0.733333,
+            "bin_center": 0.7,
+            "count": 235,
+            "fraction": 0.058025,
+            "avg_confidence": 0.700806,
+            "avg_accuracy": 0.731915,
+            "gap": 0.031109
+          },
+          {
+            "bin_lower": 0.733333,
+            "bin_upper": 0.8,
+            "bin_center": 0.766667,
+            "count": 243,
+            "fraction": 0.06,
+            "avg_confidence": 0.767361,
+            "avg_accuracy": 0.786008,
+            "gap": 0.018647
+          },
+          {
+            "bin_lower": 0.8,
+            "bin_upper": 0.866667,
+            "bin_center": 0.833333,
+            "count": 280,
+            "fraction": 0.069136,
+            "avg_confidence": 0.835292,
+            "avg_accuracy": 0.864286,
+            "gap": 0.028994
+          },
+          {
+            "bin_lower": 0.866667,
+            "bin_upper": 0.933333,
+            "bin_center": 0.9,
+            "count": 377,
+            "fraction": 0.093086,
+            "avg_confidence": 0.902562,
+            "avg_accuracy": 0.923077,
+            "gap": 0.020515
+          },
+          {
+            "bin_lower": 0.933333,
+            "bin_upper": 1.0,
+            "bin_center": 0.966667,
+            "count": 2086,
+            "fraction": 0.515062,
+            "avg_confidence": 0.98584,
+            "avg_accuracy": 0.981783,
+            "gap": 0.004056
+          }
+        ],
+        "per_class": [
+          {
+            "class_idx": 0,
+            "class_name": "AnnualCrop",
+            "precision": 0.860674,
+            "recall": 0.851111,
+            "f1": 0.855866,
+            "support": 450
+          },
+          {
+            "class_idx": 1,
+            "class_name": "Forest",
+            "precision": 0.930736,
+            "recall": 0.955556,
+            "f1": 0.942982,
+            "support": 450
+          },
+          {
+            "class_idx": 2,
+            "class_name": "HerbaceousVegetation",
+            "precision": 0.821656,
+            "recall": 0.86,
+            "f1": 0.840391,
+            "support": 450
+          },
+          {
+            "class_idx": 3,
+            "class_name": "Highway",
+            "precision": 0.65407,
+            "recall": 0.6,
+            "f1": 0.625869,
+            "support": 375
+          },
+          {
+            "class_idx": 4,
+            "class_name": "Industrial",
+            "precision": 0.916883,
+            "recall": 0.941333,
+            "f1": 0.928947,
+            "support": 375
+          },
+          {
+            "class_idx": 5,
+            "class_name": "Pasture",
+            "precision": 0.834416,
+            "recall": 0.856667,
+            "f1": 0.845395,
+            "support": 300
+          },
+          {
+            "class_idx": 6,
+            "class_name": "PermanentCrop",
+            "precision": 0.736979,
+            "recall": 0.754667,
+            "f1": 0.745718,
+            "support": 375
+          },
+          {
+            "class_idx": 7,
+            "class_name": "Residential",
+            "precision": 0.951754,
+            "recall": 0.964444,
+            "f1": 0.958057,
+            "support": 450
+          },
+          {
+            "class_idx": 8,
+            "class_name": "River",
+            "precision": 0.801724,
+            "recall": 0.744,
+            "f1": 0.771784,
+            "support": 375
+          },
+          {
+            "class_idx": 9,
+            "class_name": "SeaLake",
+            "precision": 0.955257,
+            "recall": 0.948889,
+            "f1": 0.952062,
+            "support": 450
+          }
+        ],
+        "confusion_matrix": [
+          [
+            383,
+            0,
+            4,
+            15,
+            0,
+            11,
+            24,
+            0,
+            10,
+            3
+          ],
+          [
+            0,
+            430,
+            4,
+            0,
+            0,
+            5,
+            0,
+            0,
+            0,
+            11
+          ],
+          [
+            3,
+            0,
+            387,
+            11,
+            2,
+            7,
+            26,
+            3,
+            10,
+            1
+          ],
+          [
+            22,
+            1,
+            18,
+            225,
+            17,
+            11,
+            34,
+            12,
+            34,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            16,
+            353,
+            0,
+            0,
+            4,
+            2,
+            0
+          ],
+          [
+            4,
+            14,
+            7,
+            5,
+            0,
+            257,
+            4,
+            0,
+            7,
+            2
+          ],
+          [
+            13,
+            0,
+            36,
+            32,
+            1,
+            6,
+            283,
+            2,
+            2,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            3,
+            9,
+            0,
+            3,
+            434,
+            0,
+            0
+          ],
+          [
+            18,
+            5,
+            10,
+            37,
+            3,
+            10,
+            10,
+            1,
+            279,
+            2
+          ],
+          [
+            2,
+            12,
+            4,
+            0,
+            0,
+            1,
+            0,
+            0,
+            4,
+            427
+          ]
+        ]
+      },
+      "test": {
+        "n_samples": 4050,
+        "accuracy": 0.867407,
+        "macro_f1": 0.860474,
+        "weighted_f1": 0.866004,
+        "log_loss": 0.391394,
+        "brier_score": 0.194343,
+        "ece": 0.016573,
+        "mce": 0.100434,
+        "reliability_bins": [
+          {
+            "bin_lower": 0.0,
+            "bin_upper": 0.066667,
+            "bin_center": 0.033333,
+            "count": 0,
+            "fraction": 0.0,
+            "avg_confidence": null,
+            "avg_accuracy": null,
+            "gap": null
+          },
+          {
+            "bin_lower": 0.066667,
+            "bin_upper": 0.133333,
+            "bin_center": 0.1,
+            "count": 0,
+            "fraction": 0.0,
+            "avg_confidence": null,
+            "avg_accuracy": null,
+            "gap": null
+          },
+          {
+            "bin_lower": 0.133333,
+            "bin_upper": 0.2,
+            "bin_center": 0.166667,
+            "count": 0,
+            "fraction": 0.0,
+            "avg_confidence": null,
+            "avg_accuracy": null,
+            "gap": null
+          },
+          {
+            "bin_lower": 0.2,
+            "bin_upper": 0.266667,
+            "bin_center": 0.233333,
+            "count": 0,
+            "fraction": 0.0,
+            "avg_confidence": null,
+            "avg_accuracy": null,
+            "gap": null
+          },
+          {
+            "bin_lower": 0.266667,
+            "bin_upper": 0.333333,
+            "bin_center": 0.3,
+            "count": 15,
+            "fraction": 0.003704,
+            "avg_confidence": 0.311564,
+            "avg_accuracy": 0.333333,
+            "gap": 0.02177
+          },
+          {
+            "bin_lower": 0.333333,
+            "bin_upper": 0.4,
+            "bin_center": 0.366667,
+            "count": 62,
+            "fraction": 0.015309,
+            "avg_confidence": 0.373581,
+            "avg_accuracy": 0.435484,
+            "gap": 0.061902
+          },
+          {
+            "bin_lower": 0.4,
+            "bin_upper": 0.466667,
+            "bin_center": 0.433333,
+            "count": 122,
+            "fraction": 0.030123,
+            "avg_confidence": 0.434254,
+            "avg_accuracy": 0.442623,
+            "gap": 0.008369
+          },
+          {
+            "bin_lower": 0.466667,
+            "bin_upper": 0.533333,
+            "bin_center": 0.5,
+            "count": 186,
+            "fraction": 0.045926,
+            "avg_confidence": 0.502289,
+            "avg_accuracy": 0.521505,
+            "gap": 0.019216
+          },
+          {
+            "bin_lower": 0.533333,
+            "bin_upper": 0.6,
+            "bin_center": 0.566667,
+            "count": 195,
+            "fraction": 0.048148,
+            "avg_confidence": 0.565415,
+            "avg_accuracy": 0.564103,
+            "gap": 0.001313
+          },
+          {
+            "bin_lower": 0.6,
+            "bin_upper": 0.666667,
+            "bin_center": 0.633333,
+            "count": 191,
+            "fraction": 0.04716,
+            "avg_confidence": 0.632908,
+            "avg_accuracy": 0.685864,
+            "gap": 0.052956
+          },
+          {
+            "bin_lower": 0.666667,
+            "bin_upper": 0.733333,
+            "bin_center": 0.7,
+            "count": 182,
+            "fraction": 0.044938,
+            "avg_confidence": 0.701764,
+            "avg_accuracy": 0.802198,
+            "gap": 0.100434
+          },
+          {
+            "bin_lower": 0.733333,
+            "bin_upper": 0.8,
+            "bin_center": 0.766667,
+            "count": 245,
+            "fraction": 0.060494,
+            "avg_confidence": 0.766593,
+            "avg_accuracy": 0.804082,
+            "gap": 0.037488
+          },
+          {
+            "bin_lower": 0.8,
+            "bin_upper": 0.866667,
+            "bin_center": 0.833333,
+            "count": 300,
+            "fraction": 0.074074,
+            "avg_confidence": 0.83646,
+            "avg_accuracy": 0.826667,
+            "gap": 0.009794
+          },
+          {
+            "bin_lower": 0.866667,
+            "bin_upper": 0.933333,
+            "bin_center": 0.9,
+            "count": 422,
+            "fraction": 0.104198,
+            "avg_confidence": 0.903451,
+            "avg_accuracy": 0.938389,
+            "gap": 0.034937
+          },
+          {
+            "bin_lower": 0.933333,
+            "bin_upper": 1.0,
+            "bin_center": 0.966667,
+            "count": 2130,
+            "fraction": 0.525926,
+            "avg_confidence": 0.985519,
+            "avg_accuracy": 0.986854,
+            "gap": 0.001335
+          }
+        ],
+        "per_class": [
+          {
+            "class_idx": 0,
+            "class_name": "AnnualCrop",
+            "precision": 0.859031,
+            "recall": 0.866667,
+            "f1": 0.862832,
+            "support": 450
+          },
+          {
+            "class_idx": 1,
+            "class_name": "Forest",
+            "precision": 0.947712,
+            "recall": 0.966667,
+            "f1": 0.957096,
+            "support": 450
+          },
+          {
+            "class_idx": 2,
+            "class_name": "HerbaceousVegetation",
+            "precision": 0.835118,
+            "recall": 0.866667,
+            "f1": 0.8506,
+            "support": 450
+          },
+          {
+            "class_idx": 3,
+            "class_name": "Highway",
+            "precision": 0.727003,
+            "recall": 0.653333,
+            "f1": 0.688202,
+            "support": 375
+          },
+          {
+            "class_idx": 4,
+            "class_name": "Industrial",
+            "precision": 0.926209,
+            "recall": 0.970667,
+            "f1": 0.947917,
+            "support": 375
+          },
+          {
+            "class_idx": 5,
+            "class_name": "Pasture",
+            "precision": 0.822086,
+            "recall": 0.893333,
+            "f1": 0.85623,
+            "support": 300
+          },
+          {
+            "class_idx": 6,
+            "class_name": "PermanentCrop",
+            "precision": 0.75,
+            "recall": 0.72,
+            "f1": 0.734694,
+            "support": 375
+          },
+          {
+            "class_idx": 7,
+            "class_name": "Residential",
+            "precision": 0.962882,
+            "recall": 0.98,
+            "f1": 0.971366,
+            "support": 450
+          },
+          {
+            "class_idx": 8,
+            "class_name": "River",
+            "precision": 0.797222,
+            "recall": 0.765333,
+            "f1": 0.780952,
+            "support": 375
+          },
+          {
+            "class_idx": 9,
+            "class_name": "SeaLake",
+            "precision": 0.970183,
+            "recall": 0.94,
+            "f1": 0.954853,
+            "support": 450
+          }
+        ],
+        "confusion_matrix": [
+          [
+            390,
+            0,
+            4,
+            17,
+            0,
+            10,
+            19,
+            0,
+            8,
+            2
+          ],
+          [
+            0,
+            435,
+            3,
+            0,
+            0,
+            4,
+            0,
+            1,
+            0,
+            7
+          ],
+          [
+            6,
+            2,
+            390,
+            7,
+            4,
+            5,
+            26,
+            2,
+            7,
+            1
+          ],
+          [
+            17,
+            1,
+            9,
+            245,
+            13,
+            13,
+            29,
+            9,
+            39,
+            0
+          ],
+          [
+            0,
+            0,
+            2,
+            6,
+            364,
+            0,
+            0,
+            3,
+            0,
+            0
+          ],
+          [
+            7,
+            7,
+            5,
+            0,
+            0,
+            268,
+            3,
+            0,
+            8,
+            2
+          ],
+          [
+            16,
+            0,
+            45,
+            23,
+            6,
+            10,
+            270,
+            0,
+            5,
+            0
+          ],
+          [
+            0,
+            0,
+            2,
+            2,
+            4,
+            0,
+            1,
+            441,
+            0,
+            0
+          ],
+          [
+            14,
+            4,
+            5,
+            37,
+            2,
+            12,
+            12,
+            1,
+            287,
+            1
+          ],
+          [
+            4,
+            10,
+            2,
+            0,
+            0,
+            4,
+            0,
+            1,
+            6,
+            423
+          ]
+        ]
+      }
+    },
+    "random_forest": {
+      "label": "Random Forest (RGB+GLCM)",
+      "family": "Tree Ensemble",
+      "best_params": {
+        "n_estimators": 300,
+        "max_depth": null
+      },
+      "fit_seconds": 6.95,
+      "top_features": [
+        {
+          "name": "glcm_d1_correlation",
+          "importance": 0.04587
+        },
+        {
+          "name": "glcm_d2_correlation",
+          "importance": 0.04576
+        },
+        {
+          "name": "exg_std",
+          "importance": 0.03652
+        },
+        {
+          "name": "g_std",
+          "importance": 0.03364
+        },
+        {
+          "name": "b_std",
+          "importance": 0.03303
+        },
+        {
+          "name": "glcm_d1_homogeneity",
+          "importance": 0.0328
+        },
+        {
+          "name": "glcm_d2_homogeneity",
+          "importance": 0.0316
+        },
+        {
+          "name": "gray_std",
+          "importance": 0.02798
+        },
+        {
+          "name": "r_std",
+          "importance": 0.02635
+        },
+        {
+          "name": "norm_b_mean",
+          "importance": 0.02381
+        },
+        {
+          "name": "glcm_d1_contrast",
+          "importance": 0.02344
+        },
+        {
+          "name": "glcm_d1_dissimilarity",
+          "importance": 0.0223
+        },
+        {
+          "name": "br_ratio_mean",
+          "importance": 0.02221
+        },
+        {
+          "name": "glcm_d2_contrast",
+          "importance": 0.02128
+        },
+        {
+          "name": "br_ratio_std",
+          "importance": 0.02111
+        }
+      ],
+      "val": {
+        "n_samples": 4050,
+        "accuracy": 0.861481,
+        "macro_f1": 0.852879,
+        "weighted_f1": 0.859494,
+        "log_loss": 0.441467,
+        "brier_score": 0.218115,
+        "ece": 0.092728,
+        "mce": 0.21432,
+        "reliability_bins": [
+          {
+            "bin_lower": 0.0,
+            "bin_upper": 0.066667,
+            "bin_center": 0.033333,
+            "count": 0,
+            "fraction": 0.0,
+            "avg_confidence": null,
+            "avg_accuracy": null,
+            "gap": null
+          },
+          {
+            "bin_lower": 0.066667,
+            "bin_upper": 0.133333,
+            "bin_center": 0.1,
+            "count": 0,
+            "fraction": 0.0,
+            "avg_confidence": null,
+            "avg_accuracy": null,
+            "gap": null
+          },
+          {
+            "bin_lower": 0.133333,
+            "bin_upper": 0.2,
+            "bin_center": 0.166667,
+            "count": 0,
+            "fraction": 0.0,
+            "avg_confidence": null,
+            "avg_accuracy": null,
+            "gap": null
+          },
+          {
+            "bin_lower": 0.2,
+            "bin_upper": 0.266667,
+            "bin_center": 0.233333,
+            "count": 13,
+            "fraction": 0.00321,
+            "avg_confidence": 0.253846,
+            "avg_accuracy": 0.230769,
+            "gap": 0.023077
+          },
+          {
+            "bin_lower": 0.266667,
+            "bin_upper": 0.333333,
+            "bin_center": 0.3,
+            "count": 98,
+            "fraction": 0.024198,
+            "avg_confidence": 0.310102,
+            "avg_accuracy": 0.469388,
+            "gap": 0.159286
+          },
+          {
+            "bin_lower": 0.333333,
+            "bin_upper": 0.4,
+            "bin_center": 0.366667,
+            "count": 198,
+            "fraction": 0.048889,
+            "avg_confidence": 0.369949,
+            "avg_accuracy": 0.454545,
+            "gap": 0.084596
+          },
+          {
+            "bin_lower": 0.4,
+            "bin_upper": 0.466667,
+            "bin_center": 0.433333,
+            "count": 233,
+            "fraction": 0.057531,
+            "avg_confidence": 0.433748,
+            "avg_accuracy": 0.648069,
+            "gap": 0.21432
+          },
+          {
+            "bin_lower": 0.466667,
+            "bin_upper": 0.533333,
+            "bin_center": 0.5,
+            "count": 293,
+            "fraction": 0.072346,
+            "avg_confidence": 0.500546,
+            "avg_accuracy": 0.62116,
+            "gap": 0.120614
+          },
+          {
+            "bin_lower": 0.533333,
+            "bin_upper": 0.6,
+            "bin_center": 0.566667,
+            "count": 248,
+            "fraction": 0.061235,
+            "avg_confidence": 0.565672,
+            "avg_accuracy": 0.754032,
+            "gap": 0.18836
+          },
+          {
+            "bin_lower": 0.6,
+            "bin_upper": 0.666667,
+            "bin_center": 0.633333,
+            "count": 255,
+            "fraction": 0.062963,
+            "avg_confidence": 0.636418,
+            "avg_accuracy": 0.796078,
+            "gap": 0.15966
+          },
+          {
+            "bin_lower": 0.666667,
+            "bin_upper": 0.733333,
+            "bin_center": 0.7,
+            "count": 249,
+            "fraction": 0.061481,
+            "avg_confidence": 0.702651,
+            "avg_accuracy": 0.879518,
+            "gap": 0.176867
+          },
+          {
+            "bin_lower": 0.733333,
+            "bin_upper": 0.8,
+            "bin_center": 0.766667,
+            "count": 279,
+            "fraction": 0.068889,
+            "avg_confidence": 0.770072,
+            "avg_accuracy": 0.917563,
+            "gap": 0.147491
+          },
+          {
+            "bin_lower": 0.8,
+            "bin_upper": 0.866667,
+            "bin_center": 0.833333,
+            "count": 322,
+            "fraction": 0.079506,
+            "avg_confidence": 0.836667,
+            "avg_accuracy": 0.956522,
+            "gap": 0.119855
+          },
+          {
+            "bin_lower": 0.866667,
+            "bin_upper": 0.933333,
+            "bin_center": 0.9,
+            "count": 429,
+            "fraction": 0.105926,
+            "avg_confidence": 0.904382,
+            "avg_accuracy": 0.97669,
+            "gap": 0.072308
+          },
+          {
+            "bin_lower": 0.933333,
+            "bin_upper": 1.0,
+            "bin_center": 0.966667,
+            "count": 1433,
+            "fraction": 0.353827,
+            "avg_confidence": 0.983682,
+            "avg_accuracy": 0.994417,
+            "gap": 0.010735
+          }
+        ],
+        "per_class": [
+          {
+            "class_idx": 0,
+            "class_name": "AnnualCrop",
+            "precision": 0.869955,
+            "recall": 0.862222,
+            "f1": 0.866071,
+            "support": 450
+          },
+          {
+            "class_idx": 1,
+            "class_name": "Forest",
+            "precision": 0.96875,
+            "recall": 0.964444,
+            "f1": 0.966592,
+            "support": 450
+          },
+          {
+            "class_idx": 2,
+            "class_name": "HerbaceousVegetation",
+            "precision": 0.859002,
+            "recall": 0.88,
+            "f1": 0.869374,
+            "support": 450
+          },
+          {
+            "class_idx": 3,
+            "class_name": "Highway",
+            "precision": 0.655385,
+            "recall": 0.568,
+            "f1": 0.608571,
+            "support": 375
+          },
+          {
+            "class_idx": 4,
+            "class_name": "Industrial",
+            "precision": 0.899743,
+            "recall": 0.933333,
+            "f1": 0.91623,
+            "support": 375
+          },
+          {
+            "class_idx": 5,
+            "class_name": "Pasture",
+            "precision": 0.812883,
+            "recall": 0.883333,
+            "f1": 0.846645,
+            "support": 300
+          },
+          {
+            "class_idx": 6,
+            "class_name": "PermanentCrop",
+            "precision": 0.784416,
+            "recall": 0.805333,
+            "f1": 0.794737,
+            "support": 375
+          },
+          {
+            "class_idx": 7,
+            "class_name": "Residential",
+            "precision": 0.925054,
+            "recall": 0.96,
+            "f1": 0.942203,
+            "support": 450
+          },
+          {
+            "class_idx": 8,
+            "class_name": "River",
+            "precision": 0.770538,
+            "recall": 0.725333,
+            "f1": 0.747253,
+            "support": 375
+          },
+          {
+            "class_idx": 9,
+            "class_name": "SeaLake",
+            "precision": 0.971111,
+            "recall": 0.971111,
+            "f1": 0.971111,
+            "support": 450
+          }
+        ],
+        "confusion_matrix": [
+          [
+            388,
+            1,
+            4,
+            7,
+            0,
+            13,
+            22,
+            1,
+            9,
+            5
+          ],
+          [
+            0,
+            434,
+            3,
+            1,
+            0,
+            8,
+            0,
+            0,
+            0,
+            4
+          ],
+          [
+            2,
+            0,
+            396,
+            10,
+            6,
+            4,
+            25,
+            3,
+            3,
+            1
+          ],
+          [
+            24,
+            0,
+            13,
+            213,
+            20,
+            13,
+            25,
+            19,
+            47,
+            1
+          ],
+          [
+            0,
+            0,
+            1,
+            11,
+            350,
+            0,
+            1,
+            10,
+            2,
+            0
+          ],
+          [
+            3,
+            6,
+            8,
+            4,
+            0,
+            265,
+            5,
+            0,
+            7,
+            2
+          ],
+          [
+            7,
+            0,
+            26,
+            21,
+            1,
+            7,
+            302,
+            2,
+            9,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            7,
+            7,
+            0,
+            2,
+            432,
+            1,
+            0
+          ],
+          [
+            19,
+            4,
+            7,
+            50,
+            5,
+            15,
+            3,
+            0,
+            272,
+            0
+          ],
+          [
+            3,
+            3,
+            2,
+            1,
+            0,
+            1,
+            0,
+            0,
+            3,
+            437
+          ]
+        ]
+      },
+      "test": {
+        "n_samples": 4050,
+        "accuracy": 0.869136,
+        "macro_f1": 0.860727,
+        "weighted_f1": 0.866764,
+        "log_loss": 0.419799,
+        "brier_score": 0.205991,
+        "ece": 0.092168,
+        "mce": 0.189946,
+        "reliability_bins": [
+          {
+            "bin_lower": 0.0,
+            "bin_upper": 0.066667,
+            "bin_center": 0.033333,
+            "count": 0,
+            "fraction": 0.0,
+            "avg_confidence": null,
+            "avg_accuracy": null,
+            "gap": null
+          },
+          {
+            "bin_lower": 0.066667,
+            "bin_upper": 0.133333,
+            "bin_center": 0.1,
+            "count": 0,
+            "fraction": 0.0,
+            "avg_confidence": null,
+            "avg_accuracy": null,
+            "gap": null
+          },
+          {
+            "bin_lower": 0.133333,
+            "bin_upper": 0.2,
+            "bin_center": 0.166667,
+            "count": 0,
+            "fraction": 0.0,
+            "avg_confidence": null,
+            "avg_accuracy": null,
+            "gap": null
+          },
+          {
+            "bin_lower": 0.2,
+            "bin_upper": 0.266667,
+            "bin_center": 0.233333,
+            "count": 9,
+            "fraction": 0.002222,
+            "avg_confidence": 0.249259,
+            "avg_accuracy": 0.222222,
+            "gap": 0.027037
+          },
+          {
+            "bin_lower": 0.266667,
+            "bin_upper": 0.333333,
+            "bin_center": 0.3,
+            "count": 79,
+            "fraction": 0.019506,
+            "avg_confidence": 0.307932,
+            "avg_accuracy": 0.379747,
+            "gap": 0.071814
+          },
+          {
+            "bin_lower": 0.333333,
+            "bin_upper": 0.4,
+            "bin_center": 0.366667,
+            "count": 198,
+            "fraction": 0.048889,
+            "avg_confidence": 0.36899,
+            "avg_accuracy": 0.520202,
+            "gap": 0.151212
+          },
+          {
+            "bin_lower": 0.4,
+            "bin_upper": 0.466667,
+            "bin_center": 0.433333,
+            "count": 252,
+            "fraction": 0.062222,
+            "avg_confidence": 0.438426,
+            "avg_accuracy": 0.559524,
+            "gap": 0.121098
+          },
+          {
+            "bin_lower": 0.466667,
+            "bin_upper": 0.533333,
+            "bin_center": 0.5,
+            "count": 254,
+            "fraction": 0.062716,
+            "avg_confidence": 0.503189,
+            "avg_accuracy": 0.669291,
+            "gap": 0.166102
+          },
+          {
+            "bin_lower": 0.533333,
+            "bin_upper": 0.6,
+            "bin_center": 0.566667,
+            "count": 248,
+            "fraction": 0.061235,
+            "avg_confidence": 0.568118,
+            "avg_accuracy": 0.758065,
+            "gap": 0.189946
+          },
+          {
+            "bin_lower": 0.6,
+            "bin_upper": 0.666667,
+            "bin_center": 0.633333,
+            "count": 223,
+            "fraction": 0.055062,
+            "avg_confidence": 0.635052,
+            "avg_accuracy": 0.802691,
+            "gap": 0.167638
+          },
+          {
+            "bin_lower": 0.666667,
+            "bin_upper": 0.733333,
+            "bin_center": 0.7,
+            "count": 265,
+            "fraction": 0.065432,
+            "avg_confidence": 0.701686,
+            "avg_accuracy": 0.886792,
+            "gap": 0.185107
+          },
+          {
+            "bin_lower": 0.733333,
+            "bin_upper": 0.8,
+            "bin_center": 0.766667,
+            "count": 278,
+            "fraction": 0.068642,
+            "avg_confidence": 0.76988,
+            "avg_accuracy": 0.928058,
+            "gap": 0.158177
+          },
+          {
+            "bin_lower": 0.8,
+            "bin_upper": 0.866667,
+            "bin_center": 0.833333,
+            "count": 301,
+            "fraction": 0.074321,
+            "avg_confidence": 0.835393,
+            "avg_accuracy": 0.950166,
+            "gap": 0.114773
+          },
+          {
+            "bin_lower": 0.866667,
+            "bin_upper": 0.933333,
+            "bin_center": 0.9,
+            "count": 415,
+            "fraction": 0.102469,
+            "avg_confidence": 0.902418,
+            "avg_accuracy": 0.980723,
+            "gap": 0.078305
+          },
+          {
+            "bin_lower": 0.933333,
+            "bin_upper": 1.0,
+            "bin_center": 0.966667,
+            "count": 1528,
+            "fraction": 0.377284,
+            "avg_confidence": 0.982227,
+            "avg_accuracy": 0.995419,
+            "gap": 0.013192
+          }
+        ],
+        "per_class": [
+          {
+            "class_idx": 0,
+            "class_name": "AnnualCrop",
+            "precision": 0.873614,
+            "recall": 0.875556,
+            "f1": 0.874584,
+            "support": 450
+          },
+          {
+            "class_idx": 1,
+            "class_name": "Forest",
+            "precision": 0.967105,
+            "recall": 0.98,
+            "f1": 0.97351,
+            "support": 450
+          },
+          {
+            "class_idx": 2,
+            "class_name": "HerbaceousVegetation",
+            "precision": 0.885965,
+            "recall": 0.897778,
+            "f1": 0.891832,
+            "support": 450
+          },
+          {
+            "class_idx": 3,
+            "class_name": "Highway",
+            "precision": 0.676282,
+            "recall": 0.562667,
+            "f1": 0.614265,
+            "support": 375
+          },
+          {
+            "class_idx": 4,
+            "class_name": "Industrial",
+            "precision": 0.89,
+            "recall": 0.949333,
+            "f1": 0.91871,
+            "support": 375
+          },
+          {
+            "class_idx": 5,
+            "class_name": "Pasture",
+            "precision": 0.845455,
+            "recall": 0.93,
+            "f1": 0.885714,
+            "support": 300
+          },
+          {
+            "class_idx": 6,
+            "class_name": "PermanentCrop",
+            "precision": 0.775132,
+            "recall": 0.781333,
+            "f1": 0.77822,
+            "support": 375
+          },
+          {
+            "class_idx": 7,
+            "class_name": "Residential",
+            "precision": 0.937093,
+            "recall": 0.96,
+            "f1": 0.948408,
+            "support": 450
+          },
+          {
+            "class_idx": 8,
+            "class_name": "River",
+            "precision": 0.765027,
+            "recall": 0.746667,
+            "f1": 0.755735,
+            "support": 375
+          },
+          {
+            "class_idx": 9,
+            "class_name": "SeaLake",
+            "precision": 0.977273,
+            "recall": 0.955556,
+            "f1": 0.966292,
+            "support": 450
+          }
+        ],
+        "confusion_matrix": [
+          [
+            394,
+            0,
+            2,
+            10,
+            0,
+            8,
+            18,
+            1,
+            12,
+            5
+          ],
+          [
+            0,
+            441,
+            1,
+            0,
+            0,
+            5,
+            0,
+            0,
+            1,
+            2
+          ],
+          [
+            5,
+            1,
+            404,
+            11,
+            4,
+            3,
+            17,
+            2,
+            2,
+            1
+          ],
+          [
+            19,
+            0,
+            11,
+            211,
+            19,
+            12,
+            38,
+            13,
+            52,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            5,
+            356,
+            0,
+            1,
+            11,
+            1,
+            0
+          ],
+          [
+            5,
+            4,
+            4,
+            1,
+            0,
+            279,
+            2,
+            0,
+            4,
+            1
+          ],
+          [
+            13,
+            0,
+            30,
+            14,
+            9,
+            6,
+            293,
+            1,
+            9,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            6,
+            7,
+            0,
+            4,
+            432,
+            0,
+            0
+          ],
+          [
+            13,
+            3,
+            1,
+            53,
+            5,
+            13,
+            5,
+            1,
+            280,
+            1
+          ],
+          [
+            2,
+            7,
+            1,
+            1,
+            0,
+            4,
+            0,
+            0,
+            5,
+            430
+          ]
+        ]
+      }
+    },
+    "lightgbm": {
+      "label": "LightGBM (RGB+GLCM)",
+      "family": "Gradient Boosting",
+      "best_params": {
+        "best_iteration": 180,
+        "learning_rate": 0.05,
+        "num_leaves": 31
+      },
+      "fit_seconds": 11.84,
+      "top_features": [
+        {
+          "name": "exg_std",
+          "importance": 0.04193
+        },
+        {
+          "name": "norm_b_mean",
+          "importance": 0.0368
+        },
+        {
+          "name": "glcm_d1_homogeneity",
+          "importance": 0.03278
+        },
+        {
+          "name": "glcm_d1_correlation",
+          "importance": 0.03122
+        },
+        {
+          "name": "br_ratio_std",
+          "importance": 0.02739
+        },
+        {
+          "name": "glcm_d2_correlation",
+          "importance": 0.02635
+        },
+        {
+          "name": "exg_mean",
+          "importance": 0.02511
+        },
+        {
+          "name": "gr_ratio_std",
+          "importance": 0.02491
+        },
+        {
+          "name": "b_max",
+          "importance": 0.02454
+        },
+        {
+          "name": "norm_g_mean",
+          "importance": 0.024
+        },
+        {
+          "name": "b_std",
+          "importance": 0.02356
+        },
+        {
+          "name": "glcm_d2_homogeneity",
+          "importance": 0.02335
+        },
+        {
+          "name": "g_min",
+          "importance": 0.0228
+        },
+        {
+          "name": "g_skew",
+          "importance": 0.02163
+        },
+        {
+          "name": "b_skew",
+          "importance": 0.02083
+        }
+      ],
+      "val": {
+        "n_samples": 4050,
+        "accuracy": 0.88716,
+        "macro_f1": 0.881281,
+        "weighted_f1": 0.886937,
+        "log_loss": 0.326119,
+        "brier_score": 0.166153,
+        "ece": 0.02487,
+        "mce": 0.171004,
+        "reliability_bins": [
+          {
+            "bin_lower": 0.0,
+            "bin_upper": 0.066667,
+            "bin_center": 0.033333,
+            "count": 0,
+            "fraction": 0.0,
+            "avg_confidence": null,
+            "avg_accuracy": null,
+            "gap": null
+          },
+          {
+            "bin_lower": 0.066667,
+            "bin_upper": 0.133333,
+            "bin_center": 0.1,
+            "count": 0,
+            "fraction": 0.0,
+            "avg_confidence": null,
+            "avg_accuracy": null,
+            "gap": null
+          },
+          {
+            "bin_lower": 0.133333,
+            "bin_upper": 0.2,
+            "bin_center": 0.166667,
+            "count": 0,
+            "fraction": 0.0,
+            "avg_confidence": null,
+            "avg_accuracy": null,
+            "gap": null
+          },
+          {
+            "bin_lower": 0.2,
+            "bin_upper": 0.266667,
+            "bin_center": 0.233333,
+            "count": 0,
+            "fraction": 0.0,
+            "avg_confidence": null,
+            "avg_accuracy": null,
+            "gap": null
+          },
+          {
+            "bin_lower": 0.266667,
+            "bin_upper": 0.333333,
+            "bin_center": 0.3,
+            "count": 4,
+            "fraction": 0.000988,
+            "avg_confidence": 0.319226,
+            "avg_accuracy": 0.25,
+            "gap": 0.069226
+          },
+          {
+            "bin_lower": 0.333333,
+            "bin_upper": 0.4,
+            "bin_center": 0.366667,
+            "count": 24,
+            "fraction": 0.005926,
+            "avg_confidence": 0.379337,
+            "avg_accuracy": 0.208333,
+            "gap": 0.171004
+          },
+          {
+            "bin_lower": 0.4,
+            "bin_upper": 0.466667,
+            "bin_center": 0.433333,
+            "count": 48,
+            "fraction": 0.011852,
+            "avg_confidence": 0.433316,
+            "avg_accuracy": 0.416667,
+            "gap": 0.016649
+          },
+          {
+            "bin_lower": 0.466667,
+            "bin_upper": 0.533333,
+            "bin_center": 0.5,
+            "count": 95,
+            "fraction": 0.023457,
+            "avg_confidence": 0.503622,
+            "avg_accuracy": 0.473684,
+            "gap": 0.029938
+          },
+          {
+            "bin_lower": 0.533333,
+            "bin_upper": 0.6,
+            "bin_center": 0.566667,
+            "count": 110,
+            "fraction": 0.02716,
+            "avg_confidence": 0.565539,
+            "avg_accuracy": 0.527273,
+            "gap": 0.038266
+          },
+          {
+            "bin_lower": 0.6,
+            "bin_upper": 0.666667,
+            "bin_center": 0.633333,
+            "count": 120,
+            "fraction": 0.02963,
+            "avg_confidence": 0.634883,
+            "avg_accuracy": 0.616667,
+            "gap": 0.018216
+          },
+          {
+            "bin_lower": 0.666667,
+            "bin_upper": 0.733333,
+            "bin_center": 0.7,
+            "count": 140,
+            "fraction": 0.034568,
+            "avg_confidence": 0.700839,
+            "avg_accuracy": 0.614286,
+            "gap": 0.086554
+          },
+          {
+            "bin_lower": 0.733333,
+            "bin_upper": 0.8,
+            "bin_center": 0.766667,
+            "count": 162,
+            "fraction": 0.04,
+            "avg_confidence": 0.765363,
+            "avg_accuracy": 0.679012,
+            "gap": 0.086351
+          },
+          {
+            "bin_lower": 0.8,
+            "bin_upper": 0.866667,
+            "bin_center": 0.833333,
+            "count": 215,
+            "fraction": 0.053086,
+            "avg_confidence": 0.833377,
+            "avg_accuracy": 0.832558,
+            "gap": 0.000819
+          },
+          {
+            "bin_lower": 0.866667,
+            "bin_upper": 0.933333,
+            "bin_center": 0.9,
+            "count": 313,
+            "fraction": 0.077284,
+            "avg_confidence": 0.90158,
+            "avg_accuracy": 0.814696,
+            "gap": 0.086883
+          },
+          {
+            "bin_lower": 0.933333,
+            "bin_upper": 1.0,
+            "bin_center": 0.966667,
+            "count": 2819,
+            "fraction": 0.696049,
+            "avg_confidence": 0.990715,
+            "avg_accuracy": 0.979071,
+            "gap": 0.011645
+          }
+        ],
+        "per_class": [
+          {
+            "class_idx": 0,
+            "class_name": "AnnualCrop",
+            "precision": 0.905618,
+            "recall": 0.895556,
+            "f1": 0.900559,
+            "support": 450
+          },
+          {
+            "class_idx": 1,
+            "class_name": "Forest",
+            "precision": 0.97973,
+            "recall": 0.966667,
+            "f1": 0.973154,
+            "support": 450
+          },
+          {
+            "class_idx": 2,
+            "class_name": "HerbaceousVegetation",
+            "precision": 0.887665,
+            "recall": 0.895556,
+            "f1": 0.891593,
+            "support": 450
+          },
+          {
+            "class_idx": 3,
+            "class_name": "Highway",
+            "precision": 0.686649,
+            "recall": 0.672,
+            "f1": 0.679245,
+            "support": 375
+          },
+          {
+            "class_idx": 4,
+            "class_name": "Industrial",
+            "precision": 0.936,
+            "recall": 0.936,
+            "f1": 0.936,
+            "support": 375
+          },
+          {
+            "class_idx": 5,
+            "class_name": "Pasture",
+            "precision": 0.863636,
+            "recall": 0.886667,
+            "f1": 0.875,
+            "support": 300
+          },
+          {
+            "class_idx": 6,
+            "class_name": "PermanentCrop",
+            "precision": 0.801527,
+            "recall": 0.84,
+            "f1": 0.820312,
+            "support": 375
+          },
+          {
+            "class_idx": 7,
+            "class_name": "Residential",
+            "precision": 0.955947,
+            "recall": 0.964444,
+            "f1": 0.960177,
+            "support": 450
+          },
+          {
+            "class_idx": 8,
+            "class_name": "River",
+            "precision": 0.815642,
+            "recall": 0.778667,
+            "f1": 0.796726,
+            "support": 375
+          },
+          {
+            "class_idx": 9,
+            "class_name": "SeaLake",
+            "precision": 0.977876,
+            "recall": 0.982222,
+            "f1": 0.980044,
+            "support": 450
+          }
+        ],
+        "confusion_matrix": [
+          [
+            403,
+            1,
+            2,
+            12,
+            0,
+            5,
+            16,
+            0,
+            8,
+            3
+          ],
+          [
+            0,
+            435,
+            2,
+            0,
+            0,
+            10,
+            0,
+            0,
+            1,
+            2
+          ],
+          [
+            2,
+            0,
+            403,
+            10,
+            5,
+            2,
+            23,
+            1,
+            3,
+            1
+          ],
+          [
+            17,
+            0,
+            9,
+            252,
+            15,
+            7,
+            25,
+            14,
+            35,
+            1
+          ],
+          [
+            0,
+            0,
+            1,
+            15,
+            351,
+            0,
+            1,
+            5,
+            2,
+            0
+          ],
+          [
+            4,
+            3,
+            7,
+            7,
+            0,
+            266,
+            5,
+            0,
+            7,
+            1
+          ],
+          [
+            3,
+            0,
+            24,
+            21,
+            1,
+            6,
+            315,
+            0,
+            5,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            8,
+            3,
+            0,
+            3,
+            434,
+            1,
+            0
+          ],
+          [
+            16,
+            3,
+            4,
+            42,
+            0,
+            11,
+            5,
+            0,
+            292,
+            2
+          ],
+          [
+            0,
+            2,
+            1,
+            0,
+            0,
+            1,
+            0,
+            0,
+            4,
+            442
+          ]
+        ]
+      },
+      "test": {
+        "n_samples": 4050,
+        "accuracy": 0.892593,
+        "macro_f1": 0.887261,
+        "weighted_f1": 0.891906,
+        "log_loss": 0.305527,
+        "brier_score": 0.153997,
+        "ece": 0.022351,
+        "mce": 0.183517,
+        "reliability_bins": [
+          {
+            "bin_lower": 0.0,
+            "bin_upper": 0.066667,
+            "bin_center": 0.033333,
+            "count": 0,
+            "fraction": 0.0,
+            "avg_confidence": null,
+            "avg_accuracy": null,
+            "gap": null
+          },
+          {
+            "bin_lower": 0.066667,
+            "bin_upper": 0.133333,
+            "bin_center": 0.1,
+            "count": 0,
+            "fraction": 0.0,
+            "avg_confidence": null,
+            "avg_accuracy": null,
+            "gap": null
+          },
+          {
+            "bin_lower": 0.133333,
+            "bin_upper": 0.2,
+            "bin_center": 0.166667,
+            "count": 0,
+            "fraction": 0.0,
+            "avg_confidence": null,
+            "avg_accuracy": null,
+            "gap": null
+          },
+          {
+            "bin_lower": 0.2,
+            "bin_upper": 0.266667,
+            "bin_center": 0.233333,
+            "count": 0,
+            "fraction": 0.0,
+            "avg_confidence": null,
+            "avg_accuracy": null,
+            "gap": null
+          },
+          {
+            "bin_lower": 0.266667,
+            "bin_upper": 0.333333,
+            "bin_center": 0.3,
+            "count": 4,
+            "fraction": 0.000988,
+            "avg_confidence": 0.316483,
+            "avg_accuracy": 0.5,
+            "gap": 0.183517
+          },
+          {
+            "bin_lower": 0.333333,
+            "bin_upper": 0.4,
+            "bin_center": 0.366667,
+            "count": 15,
+            "fraction": 0.003704,
+            "avg_confidence": 0.373676,
+            "avg_accuracy": 0.266667,
+            "gap": 0.10701
+          },
+          {
+            "bin_lower": 0.4,
+            "bin_upper": 0.466667,
+            "bin_center": 0.433333,
+            "count": 52,
+            "fraction": 0.01284,
+            "avg_confidence": 0.435815,
+            "avg_accuracy": 0.403846,
+            "gap": 0.031969
+          },
+          {
+            "bin_lower": 0.466667,
+            "bin_upper": 0.533333,
+            "bin_center": 0.5,
+            "count": 112,
+            "fraction": 0.027654,
+            "avg_confidence": 0.50351,
+            "avg_accuracy": 0.464286,
+            "gap": 0.039224
+          },
+          {
+            "bin_lower": 0.533333,
+            "bin_upper": 0.6,
+            "bin_center": 0.566667,
+            "count": 114,
+            "fraction": 0.028148,
+            "avg_confidence": 0.567921,
+            "avg_accuracy": 0.535088,
+            "gap": 0.032833
+          },
+          {
+            "bin_lower": 0.6,
+            "bin_upper": 0.666667,
+            "bin_center": 0.633333,
+            "count": 121,
+            "fraction": 0.029877,
+            "avg_confidence": 0.634232,
+            "avg_accuracy": 0.53719,
+            "gap": 0.097042
+          },
+          {
+            "bin_lower": 0.666667,
+            "bin_upper": 0.733333,
+            "bin_center": 0.7,
+            "count": 123,
+            "fraction": 0.03037,
+            "avg_confidence": 0.700139,
+            "avg_accuracy": 0.634146,
+            "gap": 0.065993
+          },
+          {
+            "bin_lower": 0.733333,
+            "bin_upper": 0.8,
+            "bin_center": 0.766667,
+            "count": 143,
+            "fraction": 0.035309,
+            "avg_confidence": 0.769646,
+            "avg_accuracy": 0.678322,
+            "gap": 0.091324
+          },
+          {
+            "bin_lower": 0.8,
+            "bin_upper": 0.866667,
+            "bin_center": 0.833333,
+            "count": 184,
+            "fraction": 0.045432,
+            "avg_confidence": 0.835219,
+            "avg_accuracy": 0.777174,
+            "gap": 0.058045
+          },
+          {
+            "bin_lower": 0.866667,
+            "bin_upper": 0.933333,
+            "bin_center": 0.9,
+            "count": 305,
+            "fraction": 0.075309,
+            "avg_confidence": 0.904422,
+            "avg_accuracy": 0.872131,
+            "gap": 0.032291
+          },
+          {
+            "bin_lower": 0.933333,
+            "bin_upper": 1.0,
+            "bin_center": 0.966667,
+            "count": 2877,
+            "fraction": 0.71037,
+            "avg_confidence": 0.99094,
+            "avg_accuracy": 0.982273,
+            "gap": 0.008667
+          }
+        ],
+        "per_class": [
+          {
+            "class_idx": 0,
+            "class_name": "AnnualCrop",
+            "precision": 0.897778,
+            "recall": 0.897778,
+            "f1": 0.897778,
+            "support": 450
+          },
+          {
+            "class_idx": 1,
+            "class_name": "Forest",
+            "precision": 0.980044,
+            "recall": 0.982222,
+            "f1": 0.981132,
+            "support": 450
+          },
+          {
+            "class_idx": 2,
+            "class_name": "HerbaceousVegetation",
+            "precision": 0.895425,
+            "recall": 0.913333,
+            "f1": 0.90429,
+            "support": 450
+          },
+          {
+            "class_idx": 3,
+            "class_name": "Highway",
+            "precision": 0.698864,
+            "recall": 0.656,
+            "f1": 0.676754,
+            "support": 375
+          },
+          {
+            "class_idx": 4,
+            "class_name": "Industrial",
+            "precision": 0.917313,
+            "recall": 0.946667,
+            "f1": 0.931759,
+            "support": 375
+          },
+          {
+            "class_idx": 5,
+            "class_name": "Pasture",
+            "precision": 0.905844,
+            "recall": 0.93,
+            "f1": 0.917763,
+            "support": 300
+          },
+          {
+            "class_idx": 6,
+            "class_name": "PermanentCrop",
+            "precision": 0.828042,
+            "recall": 0.834667,
+            "f1": 0.831341,
+            "support": 375
+          },
+          {
+            "class_idx": 7,
+            "class_name": "Residential",
+            "precision": 0.949782,
+            "recall": 0.966667,
+            "f1": 0.95815,
+            "support": 450
+          },
+          {
+            "class_idx": 8,
+            "class_name": "River",
+            "precision": 0.802703,
+            "recall": 0.792,
+            "f1": 0.797315,
+            "support": 375
+          },
+          {
+            "class_idx": 9,
+            "class_name": "SeaLake",
+            "precision": 0.990847,
+            "recall": 0.962222,
+            "f1": 0.976325,
+            "support": 450
+          }
+        ],
+        "confusion_matrix": [
+          [
+            404,
+            0,
+            4,
+            12,
+            0,
+            3,
+            14,
+            1,
+            8,
+            4
+          ],
+          [
+            0,
+            442,
+            1,
+            0,
+            0,
+            5,
+            0,
+            0,
+            2,
+            0
+          ],
+          [
+            4,
+            1,
+            411,
+            11,
+            3,
+            2,
+            13,
+            2,
+            3,
+            0
+          ],
+          [
+            16,
+            0,
+            9,
+            246,
+            19,
+            8,
+            27,
+            11,
+            39,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            10,
+            355,
+            0,
+            1,
+            8,
+            1,
+            0
+          ],
+          [
+            5,
+            1,
+            4,
+            1,
+            0,
+            279,
+            3,
+            0,
+            7,
+            0
+          ],
+          [
+            8,
+            0,
+            27,
+            14,
+            3,
+            3,
+            313,
+            0,
+            7,
+            0
+          ],
+          [
+            0,
+            0,
+            2,
+            7,
+            5,
+            0,
+            1,
+            435,
+            0,
+            0
+          ],
+          [
+            11,
+            2,
+            0,
+            50,
+            2,
+            6,
+            6,
+            1,
+            297,
+            0
+          ],
+          [
+            2,
+            5,
+            1,
+            1,
+            0,
+            2,
+            0,
+            0,
+            6,
+            433
+          ]
+        ]
+      }
+    }
+  }
+}

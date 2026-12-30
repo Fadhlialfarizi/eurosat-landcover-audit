@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>EuroSAT Land-Cover Audit — Calibration, Conformal &amp; Robustness Observatory</title>
+  <meta name="description" content="Statistical audit of Sentinel-2 EuroSAT RGB land-cover classification: classical RGB+GLCM baselines vs ResNet18, Temperature Scaling, Split Conformal Prediction, Stress Tests, and Grad-CAM." />
+  <meta name="author" content="Muhamad Fadhli Alfarizi" />
+  <meta name="theme-color" content="#080c10" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="EuroSAT Land-Cover Audit — Satellite Classification Observatory" />
+  <meta property="og:description" content="Calibration, Split Conformal Uncertainty, Stress Testing, and Grad-CAM inspection on 27,000 European Sentinel-2 RGB tiles." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23080c10' stroke='%233cb8a6' stroke-width='2'/%3E%3Cpath d='M8 16h16M16 8v16' stroke='%233cb8a6' stroke-width='1.5'/%3E%3Ccircle cx='16' cy='16' r='4' fill='none' stroke='%23e2a23b' stroke-width='1.8'/%3E%3C/svg%3E" />
+  <script>
+    try {
+      if (window.self !== window.top) document.documentElement.classList.add('is-embedded');
+    } catch (_) {
+      document.documentElement.classList.add('is-embedded');
+    }
+    try {
+      var savedTheme = localStorage.getItem('eurosat-audit-theme');
+      if (savedTheme === 'light' || savedTheme === 'dark') {
+        document.documentElement.setAttribute('data-theme', savedTheme);
+      }
+      var params = new URLSearchParams(window.location.search);
+      var qLang = params.get('lang');
+      var savedLang = (qLang === 'en' || qLang === 'id') ? qLang : localStorage.getItem('eurosat-audit-lang');
+      if (savedLang === 'id' || savedLang === 'en') {
+        document.documentElement.setAttribute('lang', savedLang);
+      }
+    } catch (_) {}
+  </script>
+  <link rel="stylesheet" href="css/tokens.css" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/components.css" />
+</head>
+<body>
+  <a href="#overview" class="skip-link" data-i18n="skip">Skip to main audit</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#overview" aria-label="EuroSAT Land-Cover Audit Home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+            <rect x="2" y="2" width="12" height="12" rx="1.5" />
+            <path d="M2 8h12M8 2v12" />
+            <circle cx="8" cy="8" r="2.2" stroke="var(--amber)" />
+          </svg>
+        </span>
+        <span data-i18n="brand">EuroSAT Audit</span>
+      </a>
+
+      <nav class="topnav" aria-label="Primary sections">
+        <a class="nav-link is-active" href="#overview" data-i18n="nav_overview">Overview</a>
+        <a class="nav-link" href="#confusion" data-i18n="nav_confusion">Confusion</a>
+        <a class="nav-link" href="#gallery" data-i18n="nav_gallery">Grad-CAM</a>
+        <a class="nav-link" href="#calibration" data-i18n="nav_calibration">Calibration</a>
+        <a class="nav-link" href="#stress" data-i18n="nav_stress">Stress Test</a>
+        <a class="nav-link" href="#methodology" data-i18n="nav_method">Limits</a>
+      </nav>
+
+      <div class="topbar-actions">
+        <button type="button" id="theme-toggle" class="icon-btn" aria-label="Toggle color theme" title="Toggle theme">
+          <svg id="theme-icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" hidden>
+            <circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+          </svg>
+          <svg id="theme-icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+          </svg>
+        </button>
+        <button type="button" id="lang-toggle" class="lang-btn" aria-label="Switch language">ID</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-main" id="app-root">
+    <div id="error-container" hidden></div>
+
+    <!-- SECTION 1: HERO & BENCHMARK SUMMARY -->
+    <section class="section hero" id="overview" aria-labelledby="hero-title">
+      <div class="hero-top">
+        <div>
+          <span class="section-index" data-i18n="hero_index">01 / SENTINEL-2 STATISTICAL AUDIT</span>
+          <h1 id="hero-title" data-i18n="hero_title">Satellite Land-Cover Audit</h1>
+          <p class="lead" data-i18n="hero_lead">
+            End-to-end reliability audit of EuroSAT RGB classification: benchmarking classical RGB + GLCM models against ResNet18 transfer learning, Temperature Scaling calibration, Split Conformal uncertainty, atmospheric stress tests, and Grad-CAM attribution.
+          </p>
+          <div class="hero-meta-strip" id="hero-meta-strip"></div>
+        </div>
+        <aside class="hero-domain-note" role="note">
+          <strong data-i18n="domain_note_title">European Benchmark Only</strong>
+          <span data-i18n="domain_note_body">EuroSAT consists of 27,000 Sentinel-2 RGB 64×64 patches from European landscapes. Outputs are not valid for official mapping or Indonesian/tropical terrain without local data and re-calibration.</span>
+        </aside>
+      </div>
+
+      <div class="kpi-strip" id="kpi-strip" aria-label="Key verified test metrics"></div>
+
+      <div class="split-grid">
+        <div class="panel">
+          <div class="panel-head">
+            <h3 data-i18n="bench_table_title">Model Comparison (Holdout Test Set)</h3>
+            <span class="mono" style="font-size:0.72rem;color:var(--ink-faint);" id="bench-test-count"></span>
+          </div>
+          <div class="table-wrap">
+            <table class="audit-table" id="benchmark-table">
+              <thead>
+                <tr>
+                  <th data-i18n="th_model">Model</th>
+                  <th data-i18n="th_val_f1">Val F1</th>
+                  <th data-i18n="th_acc">Test Acc</th>
+                  <th data-i18n="th_f1">Macro-F1</th>
+                  <th data-i18n="th_logloss">Log-Loss</th>
+                  <th data-i18n="th_brier">Brier</th>
+                  <th data-i18n="th_ece">ECE</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h3 data-i18n="per_class_title">Per-Class Precision / Recall / F1</h3>
+            <select id="per-class-model" class="field-select" aria-label="Select model for per-class chart"></select>
+          </div>
+          <div id="per-class-chart"></div>
+          <div class="legend-row">
+            <span class="legend-item"><span class="legend-swatch" style="background:var(--accent)"></span><span data-i18n="leg_f1">Macro/Class F1</span></span>
+            <span class="legend-item"><span class="legend-swatch" style="background:var(--slate-blue)"></span><span data-i18n="leg_prec">Precision</span></span>
+            <span class="legend-item"><span class="legend-swatch" style="background:var(--amber)"></span><span data-i18n="leg_rec">Recall</span></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: INTERACTIVE CONFUSION MATRIX -->
+    <section class="section" id="confusion" aria-labelledby="cm-title">
+      <div class="section-head">
+        <div class="section-head-copy">
+          <span class="section-index" data-i18n="cm_index">02 / ERROR STRUCTURE</span>
+          <h2 id="cm-title" data-i18n="cm_title">Interactive 10×10 Confusion Matrix</h2>
+          <p class="section-note" data-i18n="cm_note">Select any cell (True row × Predicted column) to inspect count, row error rate, and real Sentinel-2 examples of that exact confusion pair.</p>
+        </div>
+        <div class="seg-group" id="cm-model-switch" role="group" aria-label="Confusion matrix model"></div>
+      </div>
+
+      <div class="chip-row" id="cm-top-pairs" aria-label="Most frequent confusion pairs"></div>
+
+      <div class="cm-layout">
+        <div class="panel cm-scroll">
+          <div class="cm-grid" id="cm-grid" role="grid" aria-label="10 by 10 confusion matrix"></div>
+        </div>
+
+        <div class="panel" id="cm-inspector">
+          <h3 data-i18n="cm_inspector_title">Selected Cell Inspector</h3>
+          <div id="cm-inspector-body"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: AUDIT GALLERY & GRAD-CAM INSPECTOR -->
+    <section class="section" id="gallery" aria-labelledby="gal-title">
+      <div class="section-head">
+        <div class="section-head-copy">
+          <span class="section-index" data-i18n="gal_index">03 / SAMPLE ATTRIBUTION</span>
+          <h2 id="gal-title" data-i18n="gal_title">Curated Audit Gallery &amp; Grad-CAM</h2>
+          <p class="section-note" data-i18n="gal_note">Inspect spatial feature focus from ResNet18 layer4 alongside calibrated 10-class probabilities and Split Conformal prediction sets.</p>
+        </div>
+      </div>
+
+      <div class="filter-bar">
+        <div class="seg-group" id="gal-status-filter" role="group" aria-label="Filter by audit outcome">
+          <button type="button" class="seg-btn is-active" data-status="all" data-i18n="flt_all">All</button>
+          <button type="button" class="seg-btn" data-status="misclassified" data-i18n="flt_wrong">Misclassified</button>
+          <button type="button" class="seg-btn" data-status="uncertain" data-i18n="flt_unc">Non-singleton |C|≠1</button>
+          <button type="button" class="seg-btn" data-status="correct" data-i18n="flt_correct">Correct</button>
+        </div>
+        <select id="gal-class-filter" class="field-select" aria-label="Filter by true class"></select>
+        <input type="search" id="gal-search" class="field-input" placeholder="Search image ID…" aria-label="Search sample ID" data-i18n-placeholder="flt_search" />
+        <span class="match-count" id="gal-count"></span>
+      </div>
+
+      <div class="gallery-layout">
+        <div class="sample-grid" id="sample-grid" aria-label="Curated test tiles"></div>
+
+        <aside class="panel inspector" id="gradcam-inspector" aria-label="Grad-CAM inspector">
+          <div id="gradcam-inspector-body"></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- SECTION 4: CALIBRATION & SPLIT CONFORMAL UNCERTAINTY -->
+    <section class="section" id="calibration" aria-labelledby="cal-title">
+      <div class="section-head">
+        <div class="section-head-copy">
+          <span class="section-index" data-i18n="cal_index">04 / UNCERTAINTY &amp; CALIBRATION</span>
+          <h2 id="cal-title" data-i18n="cal_title">Temperature Scaling &amp; Split Conformal Sets</h2>
+          <p class="section-note" data-i18n="cal_note">Scalar temperature T* and conformal quantiles q̂ are fitted strictly on the validation split (4,050 tiles) and audited once on the untouched test split.</p>
+        </div>
+      </div>
+
+      <div class="split-grid">
+        <div class="panel">
+          <div class="panel-head">
+            <h3 data-i18n="rel_title">Reliability Diagram (15 Bins)</h3>
+            <div class="seg-group" id="rel-mode-switch" role="group" aria-label="Reliability diagram view">
+              <button type="button" class="seg-btn is-active" data-mode="both" data-i18n="rel_both">Both</button>
+              <button type="button" class="seg-btn" data-mode="before" data-i18n="rel_before">Raw</button>
+              <button type="button" class="seg-btn" data-mode="after" data-i18n="rel_after">Scaled</button>
+            </div>
+          </div>
+          <div class="stat-row" id="cal-stats-row"></div>
+          <div id="reliability-chart"></div>
+          <div class="legend-row">
+            <span class="legend-item"><span class="legend-swatch" style="background:var(--ink-faint)"></span><span data-i18n="rel_ideal">Perfect calibration</span></span>
+            <span class="legend-item"><span class="legend-swatch" style="background:var(--coral)"></span><span data-i18n="rel_before_leg">Before scaling</span></span>
+            <span class="legend-item"><span class="legend-swatch" style="background:var(--accent)"></span><span data-i18n="rel_after_leg">After Temperature Scaling</span></span>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h3 data-i18n="conf_title">Split Conformal Prediction (LAC)</h3>
+            <div class="seg-group" id="conf-alpha-switch" role="group" aria-label="Significance level alpha">
+              <button type="button" class="seg-btn is-active" data-alpha="0.05">α = 0.05 (95%)</button>
+              <button type="button" class="seg-btn" data-alpha="0.10">α = 0.10 (90%)</button>
+            </div>
+          </div>
+          <div class="stat-row" id="conf-stats-row"></div>
+          <div id="conformal-size-chart" style="margin-bottom:16px;"></div>
+          <div id="conformal-class-chart"></div>
+          <p id="conformal-lac-note" class="section-note" style="margin-top:12px;font-size:0.78rem;line-height:1.45;"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 5: ROBUSTNESS STRESS TEST -->
+    <section class="section" id="stress" aria-labelledby="stress-title">
+      <div class="section-head">
+        <div class="section-head-copy">
+          <span class="section-index" data-i18n="stress_index">05 / DISTRIBUTION SHIFT</span>
+          <h2 id="stress-title" data-i18n="stress_title">Robustness Stress Test Lab</h2>
+          <p class="section-note" data-i18n="stress_note">Full 4,050-tile test set evaluated under deterministic atmospheric haze, underexposure, and sensor noise with val-fitted T* and q̂ held fixed.</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div class="seg-group" id="stress-metric-switch" role="group" aria-label="Stress test metric">
+            <button type="button" class="seg-btn is-active" data-metric="accuracy" data-i18n="sm_acc">Accuracy</button>
+            <button type="button" class="seg-btn" data-metric="macro_f1" data-i18n="sm_f1">Macro-F1</button>
+            <button type="button" class="seg-btn" data-metric="ece" data-i18n="sm_ece">ECE</button>
+            <button type="button" class="seg-btn" data-metric="conformal_05_coverage" data-i18n="sm_cov">Cov 95%</button>
+            <button type="button" class="seg-btn" data-metric="conformal_05_avg_size" data-i18n="sm_size">Avg |C₉₅|</button>
+          </div>
+          <div class="seg-group" id="stress-corr-switch" role="group" aria-label="Corruption type for visual strip">
+            <button type="button" class="seg-btn is-active" data-corr="fog_haze" data-i18n="corr_fog">Fog / Haze</button>
+            <button type="button" class="seg-btn" data-corr="brightness_drop" data-i18n="corr_bright">Brightness</button>
+            <button type="button" class="seg-btn" data-corr="gaussian_noise" data-i18n="corr_noise">Gaussian Noise</button>
+          </div>
+        </div>
+
+        <div id="stress-chart"></div>
+        <div class="legend-row">
+          <span class="legend-item"><span class="legend-swatch" style="background:var(--slate-blue)"></span><span data-i18n="corr_fog">Fog / Haze</span></span>
+          <span class="legend-item"><span class="legend-swatch" style="background:var(--amber)"></span><span data-i18n="corr_bright">Brightness Drop</span></span>
+          <span class="legend-item"><span class="legend-swatch" style="background:var(--coral)"></span><span data-i18n="corr_noise">Gaussian Noise</span></span>
+        </div>
+
+        <div style="margin-top:20px;">
+          <h3 id="stress-strip-title" style="font-size:0.88rem;color:var(--ink-muted);margin-bottom:8px;"></h3>
+          <div class="stress-strip-grid" id="stress-strip-grid"></div>
+        </div>
+
+        <div class="table-wrap stress-readout" id="stress-table-wrap"></div>
+      </div>
+    </section>
+
+    <!-- SECTION 6: METHODOLOGY & LIMITATIONS -->
+    <section class="section" id="methodology" aria-labelledby="method-title">
+      <div class="section-head">
+        <div class="section-head-copy">
+          <span class="section-index" data-i18n="meth_index">06 / REPRODUCIBILITY &amp; VALIDITY</span>
+          <h2 id="method-title" data-i18n="meth_title">Methodology &amp; Explicit Limitations</h2>
+        </div>
+      </div>
+
+      <div class="method-grid">
+        <div class="panel">
+          <h3 data-i18n="meth_proto_title">Anti-Leakage Audit Protocol</h3>
+          <ul class="method-list" id="method-list"></ul>
+        </div>
+
+        <aside class="limitations-box" aria-labelledby="lim-heading">
+          <h3 id="lim-heading" data-i18n="lim_title">Critical Validity Boundaries</h3>
+          <ul class="method-list" id="limitations-list"></ul>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <footer class="page-footer">
+    <span data-i18n="footer_left">EuroSAT Land-Cover Audit · Muhamad Fadhli Alfarizi · Statistics &amp; Data Analysis Portfolio</span>
+    <span class="mono" id="footer-meta"></span>
+  </footer>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

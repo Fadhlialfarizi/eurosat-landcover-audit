@@ -1,0 +1,30 @@
+# Raw datasets & downloaded archives (never commit)
+data/raw/
+*.zip
+*.tar
+*.tar.gz
+
+# Python environments & caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Model checkpoints & large intermediate binary caches
+models/*.pt
+models/*.pth
+models/*.ckpt
+outputs/*.npz
+outputs/*.joblib
+outputs/*.pkl
+
+# OS / Editor noise
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.log

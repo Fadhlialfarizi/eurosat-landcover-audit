@@ -1,0 +1,213 @@
+{
+  "method": "Split Conformal Prediction (LAC: s = 1 - p_y)",
+  "calibrated_on": "val split (post-temperature-scaling probabilities)",
+  "evaluated_on": "test split (single untouched holdout evaluation)",
+  "n_calibration": 4050,
+  "n_test": 4050,
+  "alphas": {
+    "0.05": {
+      "alpha": 0.05,
+      "target_coverage": 0.95,
+      "q_hat": 0.049193,
+      "prob_threshold": 0.950807,
+      "n_samples": 4050,
+      "empirical_coverage": 0.952346,
+      "coverage_gap": 0.002346,
+      "avg_set_size": 0.9531,
+      "median_set_size": 1.0,
+      "empty_set_rate": 0.046914,
+      "singleton_rate": 0.953086,
+      "multi_set_rate": 0.0,
+      "set_size_histogram": {
+        "0": 190,
+        "1": 3860,
+        "2": 0,
+        "3+": 0
+      },
+      "per_class": [
+        {
+          "class_idx": 0,
+          "class_name": "AnnualCrop",
+          "count": 450,
+          "empirical_coverage": 0.908889,
+          "avg_set_size": 0.9111,
+          "multi_set_rate": 0.0
+        },
+        {
+          "class_idx": 1,
+          "class_name": "Forest",
+          "count": 450,
+          "empirical_coverage": 0.991111,
+          "avg_set_size": 0.9911,
+          "multi_set_rate": 0.0
+        },
+        {
+          "class_idx": 2,
+          "class_name": "HerbaceousVegetation",
+          "count": 450,
+          "empirical_coverage": 0.935556,
+          "avg_set_size": 0.9356,
+          "multi_set_rate": 0.0
+        },
+        {
+          "class_idx": 3,
+          "class_name": "Highway",
+          "count": 375,
+          "empirical_coverage": 0.970667,
+          "avg_set_size": 0.9707,
+          "multi_set_rate": 0.0
+        },
+        {
+          "class_idx": 4,
+          "class_name": "Industrial",
+          "count": 375,
+          "empirical_coverage": 0.970667,
+          "avg_set_size": 0.9733,
+          "multi_set_rate": 0.0
+        },
+        {
+          "class_idx": 5,
+          "class_name": "Pasture",
+          "count": 300,
+          "empirical_coverage": 0.926667,
+          "avg_set_size": 0.9267,
+          "multi_set_rate": 0.0
+        },
+        {
+          "class_idx": 6,
+          "class_name": "PermanentCrop",
+          "count": 375,
+          "empirical_coverage": 0.890667,
+          "avg_set_size": 0.8933,
+          "multi_set_rate": 0.0
+        },
+        {
+          "class_idx": 7,
+          "class_name": "Residential",
+          "count": 450,
+          "empirical_coverage": 0.975556,
+          "avg_set_size": 0.9756,
+          "multi_set_rate": 0.0
+        },
+        {
+          "class_idx": 8,
+          "class_name": "River",
+          "count": 375,
+          "empirical_coverage": 0.962667,
+          "avg_set_size": 0.9627,
+          "multi_set_rate": 0.0
+        },
+        {
+          "class_idx": 9,
+          "class_name": "SeaLake",
+          "count": 450,
+          "empirical_coverage": 0.98,
+          "avg_set_size": 0.98,
+          "multi_set_rate": 0.0
+        }
+      ]
+    },
+    "0.10": {
+      "alpha": 0.1,
+      "target_coverage": 0.9,
+      "q_hat": 0.011358,
+      "prob_threshold": 0.988642,
+      "n_samples": 4050,
+      "empirical_coverage": 0.908642,
+      "coverage_gap": 0.008642,
+      "avg_set_size": 0.9089,
+      "median_set_size": 1.0,
+      "empty_set_rate": 0.091111,
+      "singleton_rate": 0.908889,
+      "multi_set_rate": 0.0,
+      "set_size_histogram": {
+        "0": 369,
+        "1": 3681,
+        "2": 0,
+        "3+": 0
+      },
+      "per_class": [
+        {
+          "class_idx": 0,
+          "class_name": "AnnualCrop",
+          "count": 450,
+          "empirical_coverage": 0.864444,
+          "avg_set_size": 0.8644,
+          "multi_set_rate": 0.0
+        },
+        {
+          "class_idx": 1,
+          "class_name": "Forest",
+          "count": 450,
+          "empirical_coverage": 0.971111,
+          "avg_set_size": 0.9711,
+          "multi_set_rate": 0.0
+        },
+        {
+          "class_idx": 2,
+          "class_name": "HerbaceousVegetation",
+          "count": 450,
+          "empirical_coverage": 0.862222,
+          "avg_set_size": 0.8622,
+          "multi_set_rate": 0.0
+        },
+        {
+          "class_idx": 3,
+          "class_name": "Highway",
+          "count": 375,
+          "empirical_coverage": 0.925333,
+          "avg_set_size": 0.9253,
+          "multi_set_rate": 0.0
+        },
+        {
+          "class_idx": 4,
+          "class_name": "Industrial",
+          "count": 375,
+          "empirical_coverage": 0.936,
+          "avg_set_size": 0.936,
+          "multi_set_rate": 0.0
+        },
+        {
+          "class_idx": 5,
+          "class_name": "Pasture",
+          "count": 300,
+          "empirical_coverage": 0.886667,
+          "avg_set_size": 0.8867,
+          "multi_set_rate": 0.0
+        },
+        {
+          "class_idx": 6,
+          "class_name": "PermanentCrop",
+          "count": 375,
+          "empirical_coverage": 0.832,
+          "avg_set_size": 0.8347,
+          "multi_set_rate": 0.0
+        },
+        {
+          "class_idx": 7,
+          "class_name": "Residential",
+          "count": 450,
+          "empirical_coverage": 0.944444,
+          "avg_set_size": 0.9444,
+          "multi_set_rate": 0.0
+        },
+        {
+          "class_idx": 8,
+          "class_name": "River",
+          "count": 375,
+          "empirical_coverage": 0.906667,
+          "avg_set_size": 0.9067,
+          "multi_set_rate": 0.0
+        },
+        {
+          "class_idx": 9,
+          "class_name": "SeaLake",
+          "count": 450,
+          "empirical_coverage": 0.944444,
+          "avg_set_size": 0.9444,
+          "multi_set_rate": 0.0
+        }
+      ]
+    }
+  }
+}

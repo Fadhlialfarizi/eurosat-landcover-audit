@@ -1,0 +1,289 @@
+{
+  "model": "ResNet18 (calibrated, val-fitted T* & q_hat held fixed)",
+  "temperature": 1.256969,
+  "q_hat_05": 0.049193,
+  "q_hat_10": 0.011358,
+  "n_test": 4050,
+  "levels": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "params": {
+    "fog_haze": {
+      "beta": [
+        0.0,
+        0.2,
+        0.4,
+        0.6,
+        0.78
+      ],
+      "blur_sigma": [
+        0.0,
+        0.4,
+        0.8,
+        1.2,
+        1.6
+      ],
+      "airlight": [
+        0.88,
+        0.88,
+        0.88,
+        0.88,
+        0.88
+      ]
+    },
+    "brightness_drop": {
+      "factor": [
+        1.0,
+        0.75,
+        0.55,
+        0.35,
+        0.2
+      ]
+    },
+    "gaussian_noise": {
+      "sigma": [
+        0.0,
+        0.04,
+        0.08,
+        0.14,
+        0.22
+      ]
+    }
+  },
+  "runtime_seconds": 238.81,
+  "visual_strip": {
+    "image_id": "Highway_997",
+    "class_name": "Highway",
+    "clean_confidence": 1.0,
+    "images": {
+      "fog_haze": [
+        "assets/stress/clean.webp",
+        "assets/stress/fog_haze_s1.webp",
+        "assets/stress/fog_haze_s2.webp",
+        "assets/stress/fog_haze_s3.webp",
+        "assets/stress/fog_haze_s4.webp"
+      ],
+      "brightness_drop": [
+        "assets/stress/clean.webp",
+        "assets/stress/brightness_drop_s1.webp",
+        "assets/stress/brightness_drop_s2.webp",
+        "assets/stress/brightness_drop_s3.webp",
+        "assets/stress/brightness_drop_s4.webp"
+      ],
+      "gaussian_noise": [
+        "assets/stress/clean.webp",
+        "assets/stress/gaussian_noise_s1.webp",
+        "assets/stress/gaussian_noise_s2.webp",
+        "assets/stress/gaussian_noise_s3.webp",
+        "assets/stress/gaussian_noise_s4.webp"
+      ]
+    }
+  },
+  "corruptions": {
+    "fog_haze": [
+      {
+        "severity": 0,
+        "param_label": "Clean (baseline)",
+        "accuracy": 0.987901,
+        "macro_f1": 0.98743,
+        "log_loss": 0.030459,
+        "brier_score": 0.016389,
+        "ece": 0.004497,
+        "conformal_05_coverage": 0.952346,
+        "conformal_05_avg_size": 0.9531,
+        "conformal_10_coverage": 0.908642,
+        "conformal_10_avg_size": 0.9089
+      },
+      {
+        "severity": 1,
+        "param_label": "beta=0.20, blur=0.4",
+        "accuracy": 0.901481,
+        "macro_f1": 0.898359,
+        "log_loss": 0.314317,
+        "brier_score": 0.150624,
+        "ece": 0.051062,
+        "conformal_05_coverage": 0.802469,
+        "conformal_05_avg_size": 0.8264,
+        "conformal_10_coverage": 0.721975,
+        "conformal_10_avg_size": 0.7314
+      },
+      {
+        "severity": 2,
+        "param_label": "beta=0.40, blur=0.8",
+        "accuracy": 0.357284,
+        "macro_f1": 0.293556,
+        "log_loss": 4.968632,
+        "brier_score": 1.148258,
+        "ece": 0.538288,
+        "conformal_05_coverage": 0.267654,
+        "conformal_05_avg_size": 0.6462,
+        "conformal_10_coverage": 0.227407,
+        "conformal_10_avg_size": 0.5277
+      },
+      {
+        "severity": 3,
+        "param_label": "beta=0.60, blur=1.2",
+        "accuracy": 0.136543,
+        "macro_f1": 0.052889,
+        "log_loss": 10.485198,
+        "brier_score": 1.678534,
+        "ece": 0.832552,
+        "conformal_05_coverage": 0.121235,
+        "conformal_05_avg_size": 0.8716,
+        "conformal_10_coverage": 0.11679,
+        "conformal_10_avg_size": 0.7847
+      },
+      {
+        "severity": 4,
+        "param_label": "beta=0.78, blur=1.6",
+        "accuracy": 0.111111,
+        "macro_f1": 0.02,
+        "log_loss": 13.370634,
+        "brier_score": 1.775856,
+        "ece": 0.888001,
+        "conformal_05_coverage": 0.111111,
+        "conformal_05_avg_size": 1.0,
+        "conformal_10_coverage": 0.111111,
+        "conformal_10_avg_size": 0.9857
+      }
+    ],
+    "brightness_drop": [
+      {
+        "severity": 0,
+        "param_label": "Clean (baseline)",
+        "accuracy": 0.987901,
+        "macro_f1": 0.98743,
+        "log_loss": 0.030459,
+        "brier_score": 0.016389,
+        "ece": 0.004497,
+        "conformal_05_coverage": 0.952346,
+        "conformal_05_avg_size": 0.9531,
+        "conformal_10_coverage": 0.908642,
+        "conformal_10_avg_size": 0.9089
+      },
+      {
+        "severity": 1,
+        "param_label": "factor=0.75",
+        "accuracy": 0.947654,
+        "macro_f1": 0.947112,
+        "log_loss": 0.14804,
+        "brier_score": 0.076594,
+        "ece": 0.021266,
+        "conformal_05_coverage": 0.85284,
+        "conformal_05_avg_size": 0.8605,
+        "conformal_10_coverage": 0.74963,
+        "conformal_10_avg_size": 0.7514
+      },
+      {
+        "severity": 2,
+        "param_label": "factor=0.55",
+        "accuracy": 0.717778,
+        "macro_f1": 0.706974,
+        "log_loss": 1.134559,
+        "brier_score": 0.452492,
+        "ece": 0.171821,
+        "conformal_05_coverage": 0.524938,
+        "conformal_05_avg_size": 0.6007,
+        "conformal_10_coverage": 0.416543,
+        "conformal_10_avg_size": 0.4469
+      },
+      {
+        "severity": 3,
+        "param_label": "factor=0.35",
+        "accuracy": 0.277037,
+        "macro_f1": 0.252312,
+        "log_loss": 3.79389,
+        "brier_score": 1.234113,
+        "ece": 0.57275,
+        "conformal_05_coverage": 0.164938,
+        "conformal_05_avg_size": 0.4773,
+        "conformal_10_coverage": 0.137778,
+        "conformal_10_avg_size": 0.2985
+      },
+      {
+        "severity": 4,
+        "param_label": "factor=0.20",
+        "accuracy": 0.115556,
+        "macro_f1": 0.042677,
+        "log_loss": 6.031073,
+        "brier_score": 1.624057,
+        "ece": 0.790134,
+        "conformal_05_coverage": 0.111111,
+        "conformal_05_avg_size": 0.6289,
+        "conformal_10_coverage": 0.110617,
+        "conformal_10_avg_size": 0.4341
+      }
+    ],
+    "gaussian_noise": [
+      {
+        "severity": 0,
+        "param_label": "Clean (baseline)",
+        "accuracy": 0.987901,
+        "macro_f1": 0.98743,
+        "log_loss": 0.030459,
+        "brier_score": 0.016389,
+        "ece": 0.004497,
+        "conformal_05_coverage": 0.952346,
+        "conformal_05_avg_size": 0.9531,
+        "conformal_10_coverage": 0.908642,
+        "conformal_10_avg_size": 0.9089
+      },
+      {
+        "severity": 1,
+        "param_label": "sigma=0.04",
+        "accuracy": 0.315802,
+        "macro_f1": 0.247272,
+        "log_loss": 4.03104,
+        "brier_score": 1.178411,
+        "ece": 0.553128,
+        "conformal_05_coverage": 0.191358,
+        "conformal_05_avg_size": 0.4916,
+        "conformal_10_coverage": 0.15037,
+        "conformal_10_avg_size": 0.3202
+      },
+      {
+        "severity": 2,
+        "param_label": "sigma=0.08",
+        "accuracy": 0.178765,
+        "macro_f1": 0.093952,
+        "log_loss": 6.101911,
+        "brier_score": 1.463697,
+        "ece": 0.697856,
+        "conformal_05_coverage": 0.113086,
+        "conformal_05_avg_size": 0.6133,
+        "conformal_10_coverage": 0.111111,
+        "conformal_10_avg_size": 0.5146
+      },
+      {
+        "severity": 3,
+        "param_label": "sigma=0.14",
+        "accuracy": 0.195309,
+        "macro_f1": 0.070424,
+        "log_loss": 5.688937,
+        "brier_score": 1.371331,
+        "ece": 0.620477,
+        "conformal_05_coverage": 0.083457,
+        "conformal_05_avg_size": 0.4457,
+        "conformal_10_coverage": 0.056543,
+        "conformal_10_avg_size": 0.3104
+      },
+      {
+        "severity": 4,
+        "param_label": "sigma=0.22",
+        "accuracy": 0.130123,
+        "macro_f1": 0.037171,
+        "log_loss": 5.104455,
+        "brier_score": 1.467701,
+        "ece": 0.696576,
+        "conformal_05_coverage": 0.053333,
+        "conformal_05_avg_size": 0.1188,
+        "conformal_10_coverage": 0.0,
+        "conformal_10_avg_size": 0.0002
+      }
+    ]
+  }
+}
